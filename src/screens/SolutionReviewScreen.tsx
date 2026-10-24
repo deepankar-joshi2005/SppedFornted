@@ -492,7 +492,8 @@ const styles = StyleSheet.create({
   },
   questionImage: {
     width: '100%',
-    height: QUESTION_IMAGE_HEIGHT,
+    aspectRatio: 16 / 9,
+    maxHeight: QUESTION_IMAGE_HEIGHT,
     borderRadius: 10,
     backgroundColor: '#F3F4F6',
     marginTop: 12,
@@ -550,7 +551,8 @@ const styles = StyleSheet.create({
   },
   optionImage: {
     width: '100%',
-    height: Math.min(160, SCREEN_WIDTH * 0.4),
+    aspectRatio: 16 / 9,
+    maxHeight: 180,
     borderRadius: 8,
     backgroundColor: '#F3F4F6',
     marginTop: 6,
@@ -579,7 +581,8 @@ const styles = StyleSheet.create({
   },
   explanationImage: {
     width: '100%',
-    height: QUESTION_IMAGE_HEIGHT,
+    aspectRatio: 16 / 9,
+    maxHeight: QUESTION_IMAGE_HEIGHT,
     borderRadius: 10,
     backgroundColor: '#FFFFFF',
     marginBottom: 10,

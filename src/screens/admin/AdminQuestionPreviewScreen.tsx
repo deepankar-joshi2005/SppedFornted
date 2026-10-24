@@ -211,7 +211,8 @@ const styles = StyleSheet.create({
   questionText: { fontSize: 15, fontWeight: '700', color: NAVY, marginTop: 12, lineHeight: 21 },
   questionImage: {
     width: '100%',
-    height: QUESTION_IMAGE_HEIGHT,
+    aspectRatio: 16 / 9,
+    maxHeight: QUESTION_IMAGE_HEIGHT,
     borderRadius: 10,
     backgroundColor: '#F3F4F6',
     marginTop: 12,
@@ -243,7 +244,8 @@ const styles = StyleSheet.create({
   optionText: { fontSize: 13.5, color: NAVY },
   optionImage: {
     width: '100%',
-    height: Math.min(160, SCREEN_WIDTH * 0.4),
+    aspectRatio: 16 / 9,
+    maxHeight: 180,
     borderRadius: 8,
     backgroundColor: '#F3F4F6',
     marginTop: 6,
