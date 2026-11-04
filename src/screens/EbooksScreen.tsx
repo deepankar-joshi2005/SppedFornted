@@ -238,79 +238,87 @@ export default function EbooksScreen({ token, nav }: Props) {
 
         {/* Ebook Cards List */}
         {ebooks?.map((item, index) => {
-          const logoUri = item.categoryIcon || item.coverImage;
+          const logoUri = item.coverImage || item.categoryIcon;
           const priceDisplay = item.isCoachingStudent && item.coachingPrice > 0 ? item.coachingPrice : item.price;
           const readsNum = 150 + index * 34;
 
           return (
             <Pressable key={item.id} style={styles.card} onPress={() => handleOpen(item)}>
-              {/* Left Badge: Category Logo Image */}
-              <View style={styles.cardLogoBadge}>
+              {/* Left: Book Cover Image (rectangular like in screenshot) */}
+              <View style={styles.bookCoverWrap}>
                 {logoUri ? (
                   <Image
                     source={{ uri: resolveAssetUrl(logoUri) }}
-                    style={styles.cardLogoImg}
-                    resizeMode="contain"
+                    style={styles.bookCoverImg}
+                    resizeMode="cover"
                   />
                 ) : (
-                  <Ionicons name="book-outline" size={24} color={NAVY} />
+                  <View style={styles.bookCoverPlaceholder}>
+                    <Ionicons name="book" size={28} color={NAVY} />
+                  </View>
+                )}
+                {item.isNew && !item.isLocked && (
+                  <View style={styles.newBadge}>
+                    <Text style={styles.newBadgeText}>NEW</Text>
+                  </View>
                 )}
               </View>
 
               {/* Middle Info Column */}
               <View style={styles.cardMiddleContent}>
                 <View style={styles.cardTitleRow}>
-                  <Text style={styles.cardTitle} numberOfLines={1}>
+                  <Text style={styles.cardTitle} numberOfLines={2}>
                     {item.title}
                   </Text>
-                  {item.isNew && !item.isLocked && (
-                    <View style={styles.newBadge}>
-                      <Text style={styles.newBadgeText}>NEW</Text>
-                    </View>
-                  )}
                 </View>
 
                 <Text style={styles.cardSubText}>
-                  {item.author ? `By ${item.author}` : item.category}
+                  {item.author ? `By ${item.author}` : 'Speed Education'}
                 </Text>
 
                 <View style={styles.attemptedRow}>
                   <Ionicons name="people" size={12} color="#64748B" />
-                  <Text style={styles.attemptedText}>{readsNum} reads • PDF</Text>
+                  <Text style={styles.attemptedText}>{readsNum} Reads • PDF</Text>
                 </View>
-              </View>
 
-              {/* Right Action Button Pill */}
-              <View style={styles.cardRightAction}>
-                {item.isLocked ? (
-                  <View style={[styles.actionPill, styles.actionPillLocked]}>
-                    <Text style={styles.actionPillTextLocked}>Unlock Now</Text>
-                    <Ionicons name="lock-closed" size={12} color="#92400E" />
-                  </View>
-                ) : (
-                  <>
+                {/* Bottom: description pill + action */}
+                <View style={styles.cardBottomRow}>
+                  {item.isLocked ? (
                     <Pressable
-                      style={styles.downloadBtn}
-                      onPress={() => handleDownload(item)}
-                      disabled={downloadingId === item.id}
-                      hitSlop={6}
+                      style={[styles.actionPill, styles.actionPillLocked]}
+                      onPress={() => handleOpen(item)}
                     >
-                      {downloadingId === item.id ? (
-                        <ActivityIndicator size="small" color={NAVY} />
-                      ) : (
-                        <Ionicons
-                          name={item.isDownloaded ? 'checkmark-circle' : 'download-outline'}
-                          size={18}
-                          color={item.isDownloaded ? '#166534' : NAVY}
-                        />
-                      )}
+                      <Text style={styles.actionPillTextLocked}>Unlock Now</Text>
+                      <Ionicons name="lock-closed" size={12} color="#92400E" />
                     </Pressable>
-                    <View style={[styles.actionPill, styles.actionPillOpen]}>
-                      <Text style={styles.actionPillTextOpen}>Read</Text>
-                      <Ionicons name="chevron-down" size={14} color="#1E1E1E" />
+                  ) : (
+                    <View style={styles.openRow}>
+                      <Pressable
+                        style={styles.downloadBtn}
+                        onPress={() => handleDownload(item)}
+                        disabled={downloadingId === item.id}
+                        hitSlop={6}
+                      >
+                        {downloadingId === item.id ? (
+                          <ActivityIndicator size="small" color={NAVY} />
+                        ) : (
+                          <Ionicons
+                            name={item.isDownloaded ? 'checkmark-circle' : 'download-outline'}
+                            size={16}
+                            color={item.isDownloaded ? '#166534' : NAVY}
+                          />
+                        )}
+                      </Pressable>
+                      <Pressable
+                        style={[styles.actionPill, styles.actionPillOpen]}
+                        onPress={() => handleOpen(item)}
+                      >
+                        <Text style={styles.actionPillTextOpen}>Read Now</Text>
+                        <Ionicons name="chevron-forward" size={12} color="#1E1E1E" />
+                      </Pressable>
                     </View>
-                  </>
-                )}
+                  )}
+                </View>
               </View>
             </Pressable>
           );
@@ -526,30 +534,35 @@ const styles = StyleSheet.create({
     borderColor: '#1E1E1E',
     marginHorizontal: 16,
     marginBottom: 12,
-    padding: 13,
+    padding: 12,
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'stretch',
+    minHeight: 110,
   },
-  cardLogoBadge: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: '#EFF6FF',
+  bookCoverWrap: {
+    width: 72,
+    height: 96,
+    borderRadius: 10,
+    overflow: 'hidden',
+    marginRight: 12,
+    backgroundColor: '#EEF1F7',
+    position: 'relative',
+  },
+  bookCoverImg: {
+    width: '100%',
+    height: '100%',
+  },
+  bookCoverPlaceholder: {
+    width: '100%',
+    height: '100%',
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 12,
-    borderWidth: 1.5,
-    borderColor: '#BFDBFE',
-    overflow: 'hidden',
-  },
-  cardLogoImg: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    backgroundColor: '#EEF1F7',
   },
   cardMiddleContent: {
     flex: 1,
-    justifyContent: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 2,
   },
   cardTitleRow: {
     flexDirection: 'row',
@@ -563,8 +576,11 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   newBadge: {
+    position: 'absolute',
+    top: 4,
+    left: 4,
     backgroundColor: '#DCFCE7',
-    paddingHorizontal: 6,
+    paddingHorizontal: 5,
     paddingVertical: 2,
     borderRadius: 4,
   },
@@ -589,10 +605,15 @@ const styles = StyleSheet.create({
     color: '#64748B',
     fontWeight: '500',
   },
-  cardRightAction: {
-    marginLeft: 8,
-    alignItems: 'flex-end',
-    gap: 6,
+  cardBottomRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 8,
+  },
+  openRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   downloadBtn: {
     width: 28,
@@ -618,7 +639,7 @@ const styles = StyleSheet.create({
     borderColor: '#1E1E1E',
   },
   actionPillTextOpen: {
-    fontSize: 12,
+    fontSize: 11.5,
     fontWeight: '700',
     color: '#1E1E1E',
   },

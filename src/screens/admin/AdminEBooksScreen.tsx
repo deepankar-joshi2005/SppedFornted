@@ -21,7 +21,6 @@ import FormInput from '../../components/FormInput';
 import PrimaryButton from '../../components/PrimaryButton';
 import { resolveAssetUrl } from '../../config/api';
 import { AdminNav } from '../../navigation/adminTypes';
-import { getCategories } from '../../services/admin/categories.service';
 import {
   AdminEbook,
   createAdminEbook,
@@ -39,13 +38,11 @@ type Props = {
 
 export default function AdminEBooksScreen({ token, nav }: Props) {
   const [ebooks, setEbooks] = useState<AdminEbook[]>([]);
-  const [categories, setCategories] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [modalVisible, setModalVisible] = useState(false);
   const [editing, setEditing] = useState<AdminEbook | null>(null);
 
   const [title, setTitle] = useState('');
-  const [category, setCategory] = useState('');
   const [author, setAuthor] = useState('');
   const [description, setDescription] = useState('');
   const [coverImage, setCoverImage] = useState<string | null>(null);
@@ -61,12 +58,8 @@ export default function AdminEBooksScreen({ token, nav }: Props) {
   const load = async () => {
     setLoading(true);
     try {
-      const [ebookData, categoryData] = await Promise.all([
-        getAdminEbooks(token),
-        getCategories(token),
-      ]);
+      const ebookData = await getAdminEbooks(token);
       setEbooks(ebookData);
-      setCategories(categoryData.filter((c) => c.isActive).map((c) => c.name));
     } catch (err) {
       Alert.alert('Error', err instanceof Error ? err.message : 'Failed to load e-books');
     } finally {
@@ -80,7 +73,6 @@ export default function AdminEBooksScreen({ token, nav }: Props) {
 
   const resetForm = () => {
     setTitle('');
-    setCategory('');
     setAuthor('');
     setDescription('');
     setCoverImage(null);
@@ -102,7 +94,6 @@ export default function AdminEBooksScreen({ token, nav }: Props) {
   const handleOpenEdit = (item: AdminEbook) => {
     setEditing(item);
     setTitle(item.title);
-    setCategory(item.category);
     setAuthor(item.author);
     setDescription(item.description);
     setCoverImage(item.coverImage);
@@ -123,8 +114,8 @@ export default function AdminEBooksScreen({ token, nav }: Props) {
   };
 
   const handleSave = async () => {
-    if (!title.trim() || !category || !fileUrl) {
-      Alert.alert('Missing details', 'Please fill title, category and upload a PDF.');
+    if (!title.trim() || !fileUrl) {
+      Alert.alert('Missing details', 'Please fill the title and upload a PDF.');
       return;
     }
     if (accessType === 'paid' && (!price || Number(price) <= 0)) {
@@ -136,7 +127,7 @@ export default function AdminEBooksScreen({ token, nav }: Props) {
     try {
       const payload = {
         title: title.trim(),
-        category,
+        category: '',
         author: author.trim(),
         description: description.trim(),
         coverImage,
@@ -183,7 +174,7 @@ export default function AdminEBooksScreen({ token, nav }: Props) {
     <SafeAreaView style={styles.root} edges={['top']}>
       <AdminHeader
         title="E-Books"
-        subtitle="Upload E-Book PDFs by category"
+        subtitle="Upload and manage E-Book PDFs"
         onBack={() => nav.pop()}
         right={
           <Pressable style={styles.addBtn} onPress={handleOpenAdd}>
@@ -220,8 +211,7 @@ export default function AdminEBooksScreen({ token, nav }: Props) {
                   {item.title}
                 </Text>
                 <Text style={styles.cardMeta} numberOfLines={1}>
-                  {item.category}
-                  {item.author ? ` • ${item.author}` : ''}
+                  {item.author || 'Speed Education'}
                 </Text>
                 <View style={styles.cardTagRow}>
                   <Text style={item.accessType === 'paid' ? styles.paidTag : styles.freeTag}>
@@ -250,26 +240,6 @@ export default function AdminEBooksScreen({ token, nav }: Props) {
                 value={title}
                 onChangeText={setTitle}
               />
-
-              <Text style={styles.inputLabel}>Category</Text>
-              <View style={styles.pillRow}>
-                {categories.map((cat) => (
-                  <Pressable
-                    key={cat}
-                    style={[styles.pill, category === cat && styles.pillActive]}
-                    onPress={() => setCategory(cat)}
-                  >
-                    <Text style={[styles.pillText, category === cat && styles.pillTextActive]}>
-                      {cat}
-                    </Text>
-                  </Pressable>
-                ))}
-                {categories.length === 0 && (
-                  <Text style={styles.emptyPillText}>
-                    No categories yet. Add one from "Add Category" first.
-                  </Text>
-                )}
-              </View>
 
               <Text style={styles.inputLabel}>Author (optional)</Text>
               <FormInput
@@ -437,19 +407,6 @@ const styles = StyleSheet.create({
   },
   modalTitle: { fontSize: 17, fontWeight: '800', color: NAVY, marginBottom: 12 },
   inputLabel: { fontSize: 12, fontWeight: '700', color: NAVY, marginTop: 8, marginBottom: 6 },
-  pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 6 },
-  pill: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: '#D9D6CC',
-    backgroundColor: '#FFFFFF',
-  },
-  pillActive: { backgroundColor: NAVY, borderColor: NAVY },
-  pillText: { fontSize: 12.5, fontWeight: '600', color: MUTED },
-  pillTextActive: { color: '#FFFFFF' },
-  emptyPillText: { fontSize: 12, color: MUTED },
   accessRow: { flexDirection: 'row', gap: 10, marginBottom: 6 },
   accessBtn: {
     flex: 1,
