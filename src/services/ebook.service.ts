@@ -67,6 +67,15 @@ export const markEbookDownloaded = async (token: string, id: string): Promise<vo
   }
 };
 
+export const getEbookDemo = async (token: string, id: string): Promise<string> => {
+  try {
+    const response = await api.get<{ fileUrl: string }>(`/ebooks/${id}/demo`, authHeaders(token));
+    return response.data.fileUrl;
+  } catch (error) {
+    throw new Error(extractErrorMessage(error, 'Failed to load demo preview.'));
+  }
+};
+
 export const getMyDownloadedEbooks = async (token: string): Promise<DownloadedEbookItem[]> => {
   try {
     const response = await api.get<DownloadedEbookItem[]>('/ebooks/my-downloads', authHeaders(token));

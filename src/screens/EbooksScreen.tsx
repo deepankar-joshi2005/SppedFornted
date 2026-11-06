@@ -17,7 +17,13 @@ import RazorpayCheckoutModal from '../components/RazorpayCheckoutModal';
 import UnlockBottomSheet from '../components/UnlockBottomSheet';
 import { resolveAssetUrl } from '../config/api';
 import { Nav } from '../navigation/types';
-import { EbookItem, getEbooks, markEbookDownloaded, markEbookViewed } from '../services/ebook.service';
+import {
+  EbookItem,
+  getEbooks,
+  getEbookDemo,
+  markEbookDownloaded,
+  markEbookViewed,
+} from '../services/ebook.service';
 import {
   ContentOrderResponse,
   createContentOrder,
@@ -47,6 +53,7 @@ export default function EbooksScreen({ token, nav }: Props) {
   const [razorpayOrder, setRazorpayOrder] = useState<ContentOrderResponse | null>(null);
   const [razorpayVisible, setRazorpayVisible] = useState(false);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [demoLoadingId, setDemoLoadingId] = useState<string | null>(null);
 
   const load = useCallback(
     async (isRefresh?: boolean) => {
@@ -107,6 +114,22 @@ export default function EbooksScreen({ token, nav }: Props) {
       );
     } finally {
       setDownloadingId(null);
+    }
+  };
+
+  const handleViewDemo = async (item: EbookItem) => {
+    if (demoLoadingId) return;
+    setDemoLoadingId(item.id);
+    try {
+      const fileUrl = await getEbookDemo(token, item.id);
+      nav.push({ name: 'pdfViewer', title: `Demo - ${item.title}`, fileUrl });
+    } catch (err) {
+      Alert.alert(
+        'Demo Unavailable',
+        err instanceof Error ? err.message : 'Could not load the demo preview. Please try again.'
+      );
+    } finally {
+      setDemoLoadingId(null);
     }
   };
 
@@ -284,13 +307,29 @@ export default function EbooksScreen({ token, nav }: Props) {
                 {/* Bottom: description pill + action */}
                 <View style={styles.cardBottomRow}>
                   {item.isLocked ? (
-                    <Pressable
-                      style={[styles.actionPill, styles.actionPillLocked]}
-                      onPress={() => handleOpen(item)}
-                    >
-                      <Text style={styles.actionPillTextLocked}>Unlock Now</Text>
-                      <Ionicons name="lock-closed" size={12} color="#92400E" />
-                    </Pressable>
+                    <View style={styles.openRow}>
+                      <Pressable
+                        style={[styles.actionPill, styles.actionPillDemo]}
+                        onPress={() => handleViewDemo(item)}
+                        disabled={demoLoadingId === item.id}
+                      >
+                        {demoLoadingId === item.id ? (
+                          <ActivityIndicator size="small" color={NAVY} />
+                        ) : (
+                          <>
+                            <Text style={styles.actionPillTextDemo}>View Demo</Text>
+                            <Ionicons name="eye-outline" size={12} color={NAVY} />
+                          </>
+                        )}
+                      </Pressable>
+                      <Pressable
+                        style={[styles.actionPill, styles.actionPillLocked]}
+                        onPress={() => handleOpen(item)}
+                      >
+                        <Text style={styles.actionPillTextLocked}>Unlock Now</Text>
+                        <Ionicons name="lock-closed" size={12} color="#92400E" />
+                      </Pressable>
+                    </View>
                   ) : (
                     <View style={styles.openRow}>
                       <Pressable
@@ -651,6 +690,15 @@ const styles = StyleSheet.create({
     fontSize: 11.5,
     fontWeight: '700',
     color: '#92400E',
+  },
+  actionPillDemo: {
+    backgroundColor: '#EFF6FF',
+    borderColor: '#BFDBFE',
+  },
+  actionPillTextDemo: {
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: NAVY,
   },
   modalOverlay: {
     flex: 1,

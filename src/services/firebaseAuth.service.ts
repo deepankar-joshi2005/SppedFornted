@@ -1,8 +1,16 @@
-import { getAuth, signInWithPhoneNumber, signOut, ConfirmationResult } from '@react-native-firebase/auth';
+import type { ConfirmationResult } from '@react-native-firebase/auth';
 
 export type OtpConfirmation = ConfirmationResult;
 
+// Loaded lazily (not at app startup) — importing this module at the top level
+// of SignUpScreen triggered the native Auth module before React Native's
+// bridge had finished initializing, hanging the app on launch. Deferring the
+// import to first use (when the user actually taps "Send OTP") gives the
+// bridge time to settle first.
+const loadAuth = () => require('@react-native-firebase/auth') as typeof import('@react-native-firebase/auth');
+
 export const sendFirebaseOtp = async (mobile: string): Promise<OtpConfirmation> => {
+  const { getAuth, signInWithPhoneNumber } = loadAuth();
   return signInWithPhoneNumber(getAuth(), `+91${mobile}`);
 };
 
@@ -10,6 +18,7 @@ export const confirmFirebaseOtp = async (
   confirmation: OtpConfirmation,
   code: string
 ): Promise<string> => {
+  const { getAuth, signOut } = loadAuth();
   const credential = await confirmation.confirm(code);
   const idToken = await credential?.user.getIdToken();
   if (!idToken) {
