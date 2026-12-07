@@ -503,7 +503,7 @@ const styles = StyleSheet.create({
   },
   banner: {
     width: '100%',
-    height: 130,
+    aspectRatio: 16 / 9,
     marginBottom: 12,
     backgroundColor: '#EEF1F7',
   },

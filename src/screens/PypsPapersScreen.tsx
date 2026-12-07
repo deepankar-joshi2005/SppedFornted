@@ -26,7 +26,7 @@ import { ERROR, MUTED, NAVY } from '../theme/colors';
 type Props = {
   token: string;
   category: string;
-  examName: string;
+  examName?: string;
   nav: Nav;
 };
 
@@ -77,7 +77,7 @@ export default function PypsPapersScreen({ token, category, examName, nav }: Pro
   }, [load]);
 
   const filtered = (papers ?? [])
-    .filter((p) => p.category === category && p.examName === examName)
+    .filter((p) => p.category === category && (!examName || p.examName === examName))
     .sort((a, b) => b.year - a.year);
 
   const categoryLogo = filtered[0]?.categoryIcon;
@@ -175,7 +175,7 @@ export default function PypsPapersScreen({ token, category, examName, nav }: Pro
         </View>
 
         <Text style={styles.headerTitle} numberOfLines={1}>
-          {examName} PYQ Papers
+          {examName ?? category} PYQ Papers
         </Text>
         <View style={styles.iconBtn} />
       </View>
@@ -254,61 +254,69 @@ export default function PypsPapersScreen({ token, category, examName, nav }: Pro
 
           return (
             <Pressable key={paper.id} style={styles.card} onPress={() => handleOpen(paper)}>
-              {/* Left Badge: Category Logo Image */}
-              <View style={styles.cardLogoBadge}>
+              {/* Left: Paper Cover Image (rectangular, like ebook covers) */}
+              <View style={styles.bookCoverWrap}>
                 {logoUri ? (
                   <Image
                     source={{ uri: resolveAssetUrl(logoUri) }}
-                    style={styles.cardLogoImg}
-                    resizeMode="contain"
+                    style={styles.bookCoverImg}
+                    resizeMode="cover"
                   />
                 ) : (
-                  <Ionicons name="document-text-outline" size={24} color={NAVY} />
+                  <View style={styles.bookCoverPlaceholder}>
+                    <Ionicons name="document-text" size={28} color={NAVY} />
+                  </View>
                 )}
               </View>
 
               {/* Middle Info Column */}
               <View style={styles.cardMiddleContent}>
-                <Text style={styles.cardTitle} numberOfLines={1}>
+                <Text style={styles.cardTitle} numberOfLines={2}>
                   {paper.title}
                 </Text>
 
                 <Text style={styles.cardSubText}>
                   {paper.year} {paper.fileSize ? `• ${formatFileSize(paper.fileSize)}` : ''}
                 </Text>
-              </View>
 
-              {/* Right Action Button Pill */}
-              <View style={styles.cardRightAction}>
-                {paper.isLocked ? (
-                  <View style={[styles.actionPill, styles.actionPillLocked]}>
-                    <Text style={styles.actionPillTextLocked}>Unlock Now</Text>
-                    <Ionicons name="lock-closed" size={12} color="#92400E" />
-                  </View>
-                ) : (
-                  <>
+                {/* Bottom: action row */}
+                <View style={styles.cardBottomRow}>
+                  {paper.isLocked ? (
                     <Pressable
-                      style={styles.downloadBtn}
-                      onPress={() => handleDownload(paper)}
-                      disabled={downloadingId === paper.id}
-                      hitSlop={6}
+                      style={[styles.actionPill, styles.actionPillLocked]}
+                      onPress={() => handleOpen(paper)}
                     >
-                      {downloadingId === paper.id ? (
-                        <ActivityIndicator size="small" color={NAVY} />
-                      ) : (
-                        <Ionicons
-                          name={paper.isDownloaded ? 'checkmark-circle' : 'download-outline'}
-                          size={18}
-                          color={paper.isDownloaded ? '#166534' : NAVY}
-                        />
-                      )}
+                      <Text style={styles.actionPillTextLocked}>Unlock Now</Text>
+                      <Ionicons name="lock-closed" size={12} color="#92400E" />
                     </Pressable>
-                    <View style={[styles.actionPill, styles.actionPillOpen]}>
-                      <Text style={styles.actionPillTextOpen}>Open</Text>
-                      <Ionicons name="chevron-down" size={14} color="#1E1E1E" />
+                  ) : (
+                    <View style={styles.openRow}>
+                      <Pressable
+                        style={styles.downloadBtn}
+                        onPress={() => handleDownload(paper)}
+                        disabled={downloadingId === paper.id}
+                        hitSlop={6}
+                      >
+                        {downloadingId === paper.id ? (
+                          <ActivityIndicator size="small" color={NAVY} />
+                        ) : (
+                          <Ionicons
+                            name={paper.isDownloaded ? 'checkmark-circle' : 'download-outline'}
+                            size={16}
+                            color={paper.isDownloaded ? '#166534' : NAVY}
+                          />
+                        )}
+                      </Pressable>
+                      <Pressable
+                        style={[styles.actionPill, styles.actionPillOpen]}
+                        onPress={() => handleOpen(paper)}
+                      >
+                        <Text style={styles.actionPillTextOpen}>Open</Text>
+                        <Ionicons name="chevron-forward" size={12} color="#1E1E1E" />
+                      </Pressable>
                     </View>
-                  </>
-                )}
+                  )}
+                </View>
               </View>
             </Pressable>
           );
@@ -529,30 +537,34 @@ const styles = StyleSheet.create({
     borderColor: '#1E1E1E',
     marginHorizontal: 16,
     marginBottom: 12,
-    padding: 13,
+    padding: 12,
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'stretch',
+    minHeight: 110,
   },
-  cardLogoBadge: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: '#EFF6FF',
+  bookCoverWrap: {
+    width: 72,
+    height: 96,
+    borderRadius: 10,
+    overflow: 'hidden',
+    marginRight: 12,
+    backgroundColor: '#EEF1F7',
+  },
+  bookCoverImg: {
+    width: '100%',
+    height: '100%',
+  },
+  bookCoverPlaceholder: {
+    width: '100%',
+    height: '100%',
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 12,
-    borderWidth: 1.5,
-    borderColor: '#BFDBFE',
-    overflow: 'hidden',
-  },
-  cardLogoImg: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    backgroundColor: '#EEF1F7',
   },
   cardMiddleContent: {
     flex: 1,
-    justifyContent: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 2,
   },
   cardTitle: {
     fontSize: 14.5,
@@ -564,6 +576,16 @@ const styles = StyleSheet.create({
     color: '#78716C',
     marginTop: 2,
   },
+  cardBottomRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 8,
+  },
+  openRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
   attemptedRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -574,11 +596,6 @@ const styles = StyleSheet.create({
     fontSize: 11.5,
     color: '#64748B',
     fontWeight: '500',
-  },
-  cardRightAction: {
-    marginLeft: 8,
-    alignItems: 'flex-end',
-    gap: 6,
   },
   downloadBtn: {
     width: 28,

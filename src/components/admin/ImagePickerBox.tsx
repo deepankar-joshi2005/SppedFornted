@@ -43,6 +43,14 @@ const getAspectLabel = (ratio?: number): string => {
   return 'App View';
 };
 
+const getRecommendedSize = (ratio?: number): string => {
+  if (!ratio || Math.abs(ratio - 16 / 9) < 0.05) return '1280 × 720 px';
+  if (Math.abs(ratio - 1) < 0.05) return '512 × 512 px';
+  if (Math.abs(ratio - 4 / 3) < 0.05) return '1024 × 768 px';
+  if (Math.abs(ratio - 3 / 4) < 0.05) return '768 × 1024 px';
+  return '';
+};
+
 export default function ImagePickerBox({
   token,
   label,
@@ -159,6 +167,11 @@ export default function ImagePickerBox({
               <Text style={styles.aspectPillText}>{getAspectLabel(aspectRatio)}</Text>
             </View>
             <Text style={styles.hintText}>Tap to pick & crop to exact size</Text>
+            {!!getRecommendedSize(aspectRatio) && (
+              <Text style={styles.sizeHintText}>
+                Recommended: {getRecommendedSize(aspectRatio)} (fills screen, no crop on app)
+              </Text>
+            )}
           </View>
         )}
       </Pressable>
@@ -235,6 +248,12 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: MUTED,
     textAlign: 'center',
+  },
+  sizeHintText: {
+    fontSize: 10,
+    color: MUTED,
+    textAlign: 'center',
+    marginTop: 1,
   },
   previewContainer: {
     width: '100%',

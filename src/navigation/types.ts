@@ -18,8 +18,7 @@ export type Route =
   | { name: 'studentReviews' }
   | { name: 'pdfViewer'; title: string; fileUrl: string }
   | { name: 'pypsCategories' }
-  | { name: 'pypsExams'; category: string }
-  | { name: 'pypsPapers'; category: string; examName: string }
+  | { name: 'pypsPapers'; category: string; examName?: string }
   | { name: 'ebooks' }
   | { name: 'sectionalCategories' }
   | { name: 'myCourses' }
@@ -47,7 +46,6 @@ export const routeTab = (route: Route): TabKey | null => {
     case 'leaderboard':
       return 'results';
     case 'pypsCategories':
-    case 'pypsExams':
     case 'pypsPapers':
       return 'pyps';
     case 'ebooks':

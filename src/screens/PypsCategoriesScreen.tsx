@@ -168,36 +168,38 @@ export default function PypsCategoriesScreen({ token, nav }: Props) {
           <Pressable
             key={cat.category}
             style={styles.card}
-            onPress={() => nav.push({ name: 'pypsExams', category: cat.category })}
+            onPress={() => nav.push({ name: 'pypsPapers', category: cat.category })}
           >
-            {/* Left Badge: Category Logo Image */}
-            <View style={styles.cardLogoBadge}>
+            {/* Left: Category Cover Image (rectangular, like ebook covers) */}
+            <View style={styles.bookCoverWrap}>
               {cat.categoryIcon ? (
                 <Image
                   source={{ uri: resolveAssetUrl(cat.categoryIcon) }}
-                  style={styles.cardLogoImg}
-                  resizeMode="contain"
+                  style={styles.bookCoverImg}
+                  resizeMode="cover"
                 />
               ) : (
-                <Ionicons name="school-outline" size={24} color={NAVY} />
+                <View style={styles.bookCoverPlaceholder}>
+                  <Ionicons name="school-outline" size={28} color={NAVY} />
+                </View>
               )}
             </View>
 
             {/* Middle Info Column */}
             <View style={styles.cardMiddleContent}>
-              <Text style={styles.cardTitle} numberOfLines={1}>
+              <Text style={styles.cardTitle} numberOfLines={2}>
                 {cat.category}
               </Text>
               <Text style={styles.cardSubText}>
                 {cat.paperCount} paper{cat.paperCount === 1 ? '' : 's'} available
               </Text>
-            </View>
 
-            {/* Right Action Button Pill */}
-            <View style={styles.cardRightAction}>
-              <View style={[styles.actionPill, styles.actionPillOpen]}>
-                <Text style={styles.actionPillTextOpen}>Explore</Text>
-                <Ionicons name="chevron-down" size={14} color="#1E1E1E" />
+              {/* Bottom: action row */}
+              <View style={styles.cardBottomRow}>
+                <View style={[styles.actionPill, styles.actionPillOpen]}>
+                  <Text style={styles.actionPillTextOpen}>Explore</Text>
+                  <Ionicons name="chevron-forward" size={12} color="#1E1E1E" />
+                </View>
               </View>
             </View>
           </Pressable>
@@ -385,30 +387,34 @@ const styles = StyleSheet.create({
     borderColor: '#1E1E1E',
     marginHorizontal: 16,
     marginBottom: 12,
-    padding: 13,
+    padding: 12,
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'stretch',
+    minHeight: 110,
   },
-  cardLogoBadge: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: '#EFF6FF',
+  bookCoverWrap: {
+    width: 72,
+    height: 96,
+    borderRadius: 10,
+    overflow: 'hidden',
+    marginRight: 12,
+    backgroundColor: '#EEF1F7',
+  },
+  bookCoverImg: {
+    width: '100%',
+    height: '100%',
+  },
+  bookCoverPlaceholder: {
+    width: '100%',
+    height: '100%',
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 12,
-    borderWidth: 1.5,
-    borderColor: '#BFDBFE',
-    overflow: 'hidden',
-  },
-  cardLogoImg: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    backgroundColor: '#EEF1F7',
   },
   cardMiddleContent: {
     flex: 1,
-    justifyContent: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 2,
   },
   cardTitle: {
     fontSize: 14.5,
@@ -420,8 +426,10 @@ const styles = StyleSheet.create({
     color: '#78716C',
     marginTop: 2,
   },
-  cardRightAction: {
-    marginLeft: 8,
+  cardBottomRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 8,
   },
   actionPill: {
     flexDirection: 'row',

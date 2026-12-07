@@ -22,7 +22,6 @@ import NotificationsScreen from './src/screens/NotificationsScreen';
 import PdfViewerScreen from './src/screens/PdfViewerScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 import PypsCategoriesScreen from './src/screens/PypsCategoriesScreen';
-import PypsExamsScreen from './src/screens/PypsExamsScreen';
 import PypsPapersScreen from './src/screens/PypsPapersScreen';
 import ResultsTabScreen from './src/screens/ResultsTabScreen';
 import SectionalCategoriesScreen from './src/screens/SectionalCategoriesScreen';
@@ -322,9 +321,6 @@ export default function App() {
             )}
             {current.name === 'pypsCategories' && (
               <PypsCategoriesScreen token={token} nav={nav} />
-            )}
-            {current.name === 'pypsExams' && (
-              <PypsExamsScreen token={token} category={current.category} nav={nav} />
             )}
             {current.name === 'pypsPapers' && (
               <PypsPapersScreen

@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AdminHeader from '../../components/admin/AdminHeader';
+import ImagePickerBox from '../../components/admin/ImagePickerBox';
 import PdfPickerBox, { PdfUploadResult } from '../../components/admin/PdfPickerBox';
 import ToggleRow from '../../components/admin/ToggleRow';
 import FormInput from '../../components/FormInput';
@@ -43,6 +44,7 @@ export default function AdminPYQScreen({ token, nav }: Props) {
 
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('');
+  const [categoryIcon, setCategoryIcon] = useState<string | null>(null);
   const [examName, setExamName] = useState('');
   const [year, setYear] = useState('');
   const [fileUrl, setFileUrl] = useState('');
@@ -77,6 +79,7 @@ export default function AdminPYQScreen({ token, nav }: Props) {
   const resetForm = () => {
     setTitle('');
     setCategory('');
+    setCategoryIcon(null);
     setExamName('');
     setYear('');
     setFileUrl('');
@@ -98,6 +101,7 @@ export default function AdminPYQScreen({ token, nav }: Props) {
     setEditing(item);
     setTitle(item.title);
     setCategory(item.category);
+    setCategoryIcon(item.categoryIcon);
     setExamName(item.examName);
     setYear(String(item.year));
     setFileUrl(item.fileUrl);
@@ -136,6 +140,7 @@ export default function AdminPYQScreen({ token, nav }: Props) {
       const payload = {
         title: title.trim(),
         category,
+        categoryIcon,
         examName: examName.trim(),
         year: yearNum,
         fileUrl,
@@ -259,6 +264,15 @@ export default function AdminPYQScreen({ token, nav }: Props) {
                   </Text>
                 )}
               </View>
+
+              <Text style={styles.inputLabel}>Previous Paper Icon</Text>
+              <ImagePickerBox
+                token={token}
+                label="Upload Icon"
+                value={categoryIcon}
+                onChange={setCategoryIcon}
+                aspectRatio={3 / 4}
+              />
 
               <Text style={styles.inputLabel}>Exam Name</Text>
               <FormInput

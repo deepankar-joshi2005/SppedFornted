@@ -529,7 +529,7 @@ const styles = StyleSheet.create({
   },
   cardBanner: {
     width: '100%',
-    height: 110,
+    aspectRatio: 16 / 9,
     backgroundColor: '#EEF1F7',
   },
   cardBody: {
