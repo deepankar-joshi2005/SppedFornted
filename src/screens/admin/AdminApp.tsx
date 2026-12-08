@@ -9,6 +9,7 @@ import AdminAddCategoryScreen from './AdminAddCategoryScreen';
 import AdminCategoryDetailScreen from './AdminCategoryDetailScreen';
 import AdminStudentsScreen from './AdminStudentsScreen';
 import AdminStudentDetailScreen from './AdminStudentDetailScreen';
+import AdminAttemptReviewScreen from './AdminAttemptReviewScreen';
 import AdminNotificationsScreen from './AdminNotificationsScreen';
 import AdminResultsScreen from './AdminResultsScreen';
 import AdminResultsForTestScreen from './AdminResultsForTestScreen';
@@ -129,6 +130,15 @@ export default function AdminApp({ user, token, onLogout }: Props) {
         )}
         {current.name === 'studentDetail' && (
           <AdminStudentDetailScreen token={token} studentId={current.studentId} nav={nav} />
+        )}
+        {current.name === 'attemptReview' && (
+          <AdminAttemptReviewScreen
+            token={token}
+            studentId={current.studentId}
+            attemptId={current.attemptId}
+            testTitle={current.testTitle}
+            nav={nav}
+          />
         )}
         {current.name === 'notifications' && (
           <AdminNotificationsScreen token={token} nav={nav} />

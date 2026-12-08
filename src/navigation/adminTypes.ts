@@ -31,6 +31,7 @@ export type AdminRoute =
   | { name: 'publishTest'; testId: string }
   | { name: 'publishSuccess'; testId: string }
   | { name: 'studentDetail'; studentId: string }
+  | { name: 'attemptReview'; studentId: string; attemptId: string; testTitle?: string }
   | { name: 'resultsForTest'; testId: string; testTitle: string }
   | { name: 'notifications' }
   | { name: 'banners' }
@@ -82,6 +83,7 @@ const NO_TAB_BAR_ROUTES = new Set<AdminRoute['name']>([
 export const adminRouteTab = (route: AdminRoute): AdminTabKey | null => {
   if (route.name === 'tab') return route.tab;
   if (route.name === 'studentDetail') return 'students';
+  if (route.name === 'attemptReview') return 'students';
   if (route.name === 'resultsForTest') return 'results';
   if (route.name === 'pyq') return 'pyq';
   if (route.name === 'ebooks') return 'ebooks';

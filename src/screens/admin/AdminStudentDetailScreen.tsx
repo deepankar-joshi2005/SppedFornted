@@ -242,7 +242,18 @@ export default function AdminStudentDetailScreen({ token, studentId, nav }: Prop
             <Text style={styles.emptyText}>No attempts yet.</Text>
           )}
           {detail.attempts.map((a) => (
-            <View key={a.attemptId} style={styles.card}>
+            <Pressable
+              key={a.attemptId}
+              style={styles.card}
+              onPress={() =>
+                nav.push({
+                  name: 'attemptReview',
+                  studentId,
+                  attemptId: a.attemptId,
+                  testTitle: a.title,
+                })
+              }
+            >
               <View style={styles.cardTopRow}>
                 <View style={styles.cardTextWrap}>
                   <Text style={styles.cardTitle}>{a.title}</Text>
@@ -274,7 +285,13 @@ export default function AdminStudentDetailScreen({ token, studentId, nav }: Prop
                   ))}
                 </View>
               )}
-            </View>
+
+              <View style={styles.viewAnswersRow}>
+                <Ionicons name="eye-outline" size={14} color={NAVY} />
+                <Text style={styles.viewAnswersText}>View question-wise answers</Text>
+                <Ionicons name="chevron-forward" size={14} color={NAVY} />
+              </View>
+            </Pressable>
           ))}
         </ScrollView>
       )}
@@ -375,4 +392,14 @@ const styles = StyleSheet.create({
   sectionBreakdownRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
   sectionBreakdownName: { fontSize: 11.5, color: NAVY, fontWeight: '600', flexShrink: 1 },
   sectionBreakdownValue: { fontSize: 11.5, color: MUTED },
+  viewAnswersRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginTop: 10,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: '#F0EEE7',
+  },
+  viewAnswersText: { flex: 1, fontSize: 12, fontWeight: '700', color: NAVY },
 });
