@@ -26,6 +26,7 @@ export type Route =
   | { name: 'socialMedia' }
   | { name: 'myOrders' }
   | { name: 'myDownloads' }
+  | { name: 'subscription' }
   | { name: 'liveMocks' };
 
 export type Nav = {

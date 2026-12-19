@@ -45,6 +45,13 @@ export default function AdminMoreScreen({ user, nav, onLogout }: Props) {
       <View style={styles.menu}>
         <Pressable
           style={[styles.menuRow, styles.menuRowDivider]}
+          onPress={() => nav.push({ name: 'subscriptions' })}
+        >
+          <Ionicons name="diamond-outline" size={20} color={NAVY} />
+          <Text style={styles.menuLabel}>Subscriptions & Payments</Text>
+        </Pressable>
+        <Pressable
+          style={[styles.menuRow, styles.menuRowDivider]}
           onPress={() => nav.push({ name: 'changePassword' })}
         >
           <Ionicons name="key-outline" size={20} color={NAVY} />

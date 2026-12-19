@@ -4,6 +4,13 @@ import api from '../config/api';
 export const LANGUAGES = ['English', 'Hindi', 'Tamil', 'Telugu', 'Bengali'] as const;
 export type Language = (typeof LANGUAGES)[number];
 
+export interface ProfileSubscription {
+  active: boolean;
+  expiresAt: string | null;
+  daysLeft: number;
+  expiringSoon: boolean;
+}
+
 export interface ProfileData {
   name: string;
   email: string;
@@ -14,6 +21,7 @@ export interface ProfileData {
   testsAttempted: number;
   avgAccuracy: number;
   bestRank: number | null;
+  subscription?: ProfileSubscription;
 }
 
 const authHeaders = (token: string) => ({ headers: { Authorization: `Bearer ${token}` } });

@@ -29,6 +29,7 @@ import SignInScreen from './src/screens/SignInScreen';
 import SignUpScreen from './src/screens/SignUpScreen';
 import SocialMediaScreen from './src/screens/SocialMediaScreen';
 import SolutionReviewScreen from './src/screens/SolutionReviewScreen';
+import SubscriptionScreen from './src/screens/SubscriptionScreen';
 import TestInstructionsScreen from './src/screens/TestInstructionsScreen';
 import TestListScreen from './src/screens/TestListScreen';
 import TestResultScreen from './src/screens/TestResultScreen';
@@ -336,6 +337,7 @@ export default function App() {
             )}
             {current.name === 'myOrders' && <MyOrdersScreen token={token} nav={nav} />}
             {current.name === 'myDownloads' && <MyDownloadsScreen token={token} nav={nav} />}
+            {current.name === 'subscription' && <SubscriptionScreen token={token} nav={nav} />}
             {current.name === 'myCourses' && <MyCoursesScreen nav={nav} />}
             {current.name === 'liveClasses' && <LiveClassesScreen nav={nav} />}
             {current.name === 'socialMedia' && <SocialMediaScreen token={token} nav={nav} />}

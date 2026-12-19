@@ -1,10 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Dimensions,
   Image,
-  Platform,
+  LayoutChangeEvent,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -33,16 +35,21 @@ type Props = {
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
 const SCREEN_WIDTH = Dimensions.get('window').width;
 const QUESTION_IMAGE_HEIGHT = Math.min(260, SCREEN_WIDTH * 0.62);
+// A tapped question is scrolled to sit just below the sticky section tab bar.
+const SCROLL_TOP_PADDING = 12;
 
 export default function SolutionReviewScreen({ token, attemptId, nav }: Props) {
   const [data, setData] = useState<SolutionsResponse | null>(null);
-  const [index, setIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [fullView, setFullView] = useState(false);
   const [language, setLanguage] = useState<'Hindi' | 'English'>('English');
+  const [scrollY, setScrollY] = useState(0);
 
-
+  const scrollRef = useRef<ScrollView>(null);
+  // Y offset (within the scroll content) of each question, keyed by its 1-based
+  // global index. Populated via each question block's onLayout so a section tab
+  // can scroll straight to the first question of that section.
+  const offsetsRef = useRef<Record<number, number>>({});
 
   useEffect(() => {
     (async () => {
@@ -59,7 +66,31 @@ export default function SolutionReviewScreen({ token, attemptId, nav }: Props) {
     })();
   }, [token, attemptId]);
 
-  const question = data?.questions[index];
+  const sections = data?.subjectSections ?? [];
+
+  // Which section tab is "active" = the section containing the top-most visible
+  // question, derived from the measured offsets and the current scroll position.
+  const activeSectionIndex = useMemo(() => {
+    if (sections.length === 0 || !data) return 0;
+    const probe = scrollY + SCROLL_TOP_PADDING + 8;
+    let currentIndex = 1;
+    for (const q of data.questions) {
+      const off = offsetsRef.current[q.index];
+      if (off !== undefined && off <= probe) currentIndex = q.index;
+    }
+    const idx = sections.findIndex((s) => currentIndex >= s.startNo && currentIndex <= s.endNo);
+    return idx < 0 ? 0 : idx;
+  }, [scrollY, sections, data]);
+
+  const handleScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    setScrollY(e.nativeEvent.contentOffset.y);
+  };
+
+  const scrollToSection = (startNo: number) => {
+    const y = offsetsRef.current[startNo];
+    if (y === undefined) return;
+    scrollRef.current?.scrollTo({ y: Math.max(0, y - SCROLL_TOP_PADDING), animated: true });
+  };
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
@@ -77,41 +108,28 @@ export default function SolutionReviewScreen({ token, attemptId, nav }: Props) {
         </View>
         <View style={styles.headerActions}>
           {!!data && (
-            <>
-              <View style={styles.langToggle}>
-                <Pressable
-                  style={[styles.langToggleBtn, language === 'English' && styles.langToggleBtnActive]}
-                  onPress={() => setLanguage('English')}
-                >
-                  <Text
-                    style={[styles.langToggleText, language === 'English' && styles.langToggleTextActive]}
-                  >
-                    EN
-                  </Text>
-                </Pressable>
-                <Pressable
-                  style={[styles.langToggleBtn, language === 'Hindi' && styles.langToggleBtnActive]}
-                  onPress={() => setLanguage('Hindi')}
-                >
-                  <Text
-                    style={[styles.langToggleText, language === 'Hindi' && styles.langToggleTextActive]}
-                  >
-                    हिं
-                  </Text>
-                </Pressable>
-              </View>
+            <View style={styles.langToggle}>
               <Pressable
-                style={styles.iconBtn}
-                onPress={() => setFullView((v) => !v)}
-                hitSlop={8}
+                style={[styles.langToggleBtn, language === 'English' && styles.langToggleBtnActive]}
+                onPress={() => setLanguage('English')}
               >
-                <Ionicons
-                  name={fullView ? 'reader-outline' : 'list-outline'}
-                  size={20}
-                  color={NAVY}
-                />
+                <Text
+                  style={[styles.langToggleText, language === 'English' && styles.langToggleTextActive]}
+                >
+                  EN
+                </Text>
               </Pressable>
-            </>
+              <Pressable
+                style={[styles.langToggleBtn, language === 'Hindi' && styles.langToggleBtnActive]}
+                onPress={() => setLanguage('Hindi')}
+              >
+                <Text
+                  style={[styles.langToggleText, language === 'Hindi' && styles.langToggleTextActive]}
+                >
+                  हिं
+                </Text>
+              </Pressable>
+            </View>
           )}
           <NotificationBell
             token={token}
@@ -133,21 +151,21 @@ export default function SolutionReviewScreen({ token, attemptId, nav }: Props) {
         </View>
       )}
 
-      {!fullView && !!data && data.subjectSections.length > 0 && (
+      {/* Section tabs — tap to jump to that subject's first question */}
+      {!!data && sections.length > 0 && (
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
           style={styles.subjectTabsScroll}
           contentContainerStyle={styles.subjectTabsRow}
         >
-          {data.subjectSections.map((section, i) => {
-            const isActive =
-              !!question && question.index >= section.startNo && question.index <= section.endNo;
+          {sections.map((section, i) => {
+            const isActive = i === activeSectionIndex;
             return (
               <Pressable
                 key={`${section.name}-${i}`}
                 style={[styles.subjectTab, isActive && styles.subjectTabActive]}
-                onPress={() => setIndex(section.startNo - 1)}
+                onPress={() => scrollToSection(section.startNo)}
               >
                 <Text style={[styles.subjectTabText, isActive && styles.subjectTabTextActive]}>
                   {section.name}
@@ -158,68 +176,40 @@ export default function SolutionReviewScreen({ token, attemptId, nav }: Props) {
         </ScrollView>
       )}
 
-      {!fullView && question && (
-        <>
-          <View style={styles.statusRow}>
-            <Text
-              style={[
-                styles.statusText,
-                {
-                  color:
-                    question.isCorrect === null ? MUTED : question.isCorrect ? '#2E9E5B' : ERROR,
-                },
-              ]}
-            >
-              {question.isCorrect === null
-                ? 'Skipped'
-                : question.isCorrect
-                  ? 'Correct'
-                  : `Incorrect (Option ${OPTION_LETTERS[question.selectedOption ?? 0]} selected)`}
-            </Text>
-            <Text style={styles.counterText}>
-              Question {question.index} of {question.total}
-            </Text>
-          </View>
-
-          <ScrollView contentContainerStyle={styles.scrollContent}>
-            <QuestionBlock question={question} language={language} />
-          </ScrollView>
-
-          <View style={styles.bottomBar}>
-            <Pressable
-              style={[styles.navBtn, styles.navBtnOutline]}
-              onPress={() => setIndex((i) => Math.max(0, i - 1))}
-              disabled={index === 0}
-            >
-              <Text style={styles.navBtnOutlineText}>Previous</Text>
-            </Pressable>
-            <Pressable
-              style={[styles.navBtn, styles.navBtnPrimary]}
-              onPress={() => setIndex((i) => Math.min((data?.questions.length ?? 1) - 1, i + 1))}
-              disabled={index === (data?.questions.length ?? 1) - 1}
-            >
-              <Text style={styles.navBtnPrimaryText}>Next Question</Text>
-            </Pressable>
-          </View>
-        </>
-      )}
-
-      {fullView && !!data && (
-        <ScrollView contentContainerStyle={styles.scrollContent}>
+      {!!data && (
+        <ScrollView
+          ref={scrollRef}
+          contentContainerStyle={styles.scrollContent}
+          onScroll={handleScroll}
+          scrollEventThrottle={16}
+          showsVerticalScrollIndicator={false}
+        >
           {data.questions.map((q) => (
-            <View key={q.id} style={styles.fullViewBlock}>
-              <View style={[styles.statusRow, styles.statusRowNested]}>
+            <View
+              key={q.id}
+              style={styles.questionWrap}
+              onLayout={(e: LayoutChangeEvent) => {
+                offsetsRef.current[q.index] = e.nativeEvent.layout.y;
+              }}
+            >
+              <View style={styles.statusRow}>
                 <Text
                   style={[
                     styles.statusText,
                     { color: q.isCorrect === null ? MUTED : q.isCorrect ? '#2E9E5B' : ERROR },
                   ]}
                 >
-                  {q.isCorrect === null ? 'Skipped' : q.isCorrect ? 'Correct' : 'Incorrect'}
+                  {q.isCorrect === null
+                    ? 'Skipped'
+                    : q.isCorrect
+                      ? 'Correct'
+                      : `Incorrect (Option ${OPTION_LETTERS[q.selectedOption ?? 0]} selected)`}
                 </Text>
-                <Text style={styles.counterText}>
-                  Question {q.index} of {q.total}
-                </Text>
+                <View style={styles.qNoPill}>
+                  <Text style={styles.qNoPillText}>
+                    Q{q.index} / {q.total}
+                  </Text>
+                </View>
               </View>
               <QuestionBlock question={q} language={language} />
             </View>
@@ -465,24 +455,36 @@ const styles = StyleSheet.create({
   subjectTabTextActive: {
     color: '#FFFFFF',
   },
+  scrollContent: {
+    paddingHorizontal: 18,
+    paddingBottom: 32,
+  },
+  questionWrap: {
+    marginBottom: 20,
+    paddingBottom: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: '#EDEBE4',
+  },
   statusRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 18,
     paddingVertical: 10,
   },
   statusText: {
     fontSize: 12.5,
     fontWeight: '700',
   },
-  counterText: {
-    fontSize: 12,
-    color: MUTED,
+  qNoPill: {
+    backgroundColor: '#EEEDE6',
+    borderRadius: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
   },
-  scrollContent: {
-    paddingHorizontal: 18,
-    paddingBottom: 24,
+  qNoPillText: {
+    fontSize: 11.5,
+    fontWeight: '800',
+    color: NAVY,
   },
   questionText: {
     fontSize: 16,
@@ -586,47 +588,5 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: '#FFFFFF',
     marginBottom: 10,
-  },
-  fullViewBlock: {
-    marginBottom: 20,
-    paddingBottom: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: '#EDEBE4',
-  },
-  statusRowNested: {
-    paddingHorizontal: 0,
-    paddingTop: 0,
-  },
-  bottomBar: {
-    flexDirection: 'row',
-    gap: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    borderTopWidth: 1,
-    borderTopColor: '#EDEBE4',
-    backgroundColor: '#FFFFFF',
-  },
-  navBtn: {
-    flex: 1,
-    borderRadius: 12,
-    paddingVertical: 13,
-    alignItems: 'center',
-  },
-  navBtnOutline: {
-    borderWidth: 1.3,
-    borderColor: '#D8D5CC',
-  },
-  navBtnOutlineText: {
-    color: NAVY,
-    fontWeight: '700',
-    fontSize: 13,
-  },
-  navBtnPrimary: {
-    backgroundColor: NAVY,
-  },
-  navBtnPrimaryText: {
-    color: '#FFFFFF',
-    fontWeight: '700',
-    fontSize: 13,
   },
 });

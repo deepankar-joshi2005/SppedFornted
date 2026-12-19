@@ -45,6 +45,13 @@ export default function ProfileScreen({ token, nav, onLogout }: Props) {
 
   const menuGroup1: MenuItem[] = [
     {
+      icon: 'diamond-outline',
+      label: 'My Subscription',
+      iconBg: '#FEF3C7',
+      iconColor: '#D4A237',
+      route: { name: 'subscription' },
+    },
+    {
       icon: 'download-outline',
       label: 'My Downloads',
       iconBg: '#DDF0FF',
@@ -235,13 +242,35 @@ export default function ProfileScreen({ token, nav, onLogout }: Props) {
                 {profile.email || '—'}
               </Text>
 
-              <View style={styles.targetPill}>
-                <Text style={styles.targetPillText} numberOfLines={1}>
-                  Target: {profile.targetExam || 'SSC CGL / Railway'}
-                </Text>
+              <View style={styles.badgesRow}>
+                <View style={styles.targetPill}>
+                  <Text style={styles.targetPillText} numberOfLines={1}>
+                    Target: {profile.targetExam || 'SSC CGL / Railway'}
+                  </Text>
+                </View>
+                {profile.subscription?.active && (
+                  <View style={styles.subscribedPill}>
+                    <Ionicons name="diamond" size={11} color="#0B3D1E" />
+                    <Text style={styles.subscribedPillText}>Subscribed</Text>
+                  </View>
+                )}
               </View>
             </View>
           </LinearGradient>
+
+          {profile.subscription?.active && profile.subscription.expiringSoon && (
+            <Pressable
+              style={styles.expiryStrip}
+              onPress={() => nav.push({ name: 'subscription' })}
+            >
+              <Ionicons name="warning" size={16} color="#C0392B" />
+              <Text style={styles.expiryStripText}>
+                Plan expiring in {profile.subscription.daysLeft} day
+                {profile.subscription.daysLeft === 1 ? '' : 's'} — tap to renew
+              </Text>
+              <Ionicons name="chevron-forward" size={16} color="#C0392B" />
+            </Pressable>
+          )}
 
           {/* Performance / Stats Card */}
           <View style={styles.statsCard}>
@@ -481,18 +510,56 @@ const styles = StyleSheet.create({
     color: '#CBD5E1',
     marginTop: 2,
   },
+  badgesRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 8,
+  },
   targetPill: {
     backgroundColor: '#D4A237',
     borderRadius: 14,
     paddingHorizontal: 12,
     paddingVertical: 5,
-    marginTop: 8,
     alignSelf: 'flex-start',
   },
   targetPillText: {
     fontSize: 11.5,
     fontWeight: '700',
     color: '#0F172A',
+  },
+  subscribedPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#5CE49A',
+    borderRadius: 14,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  subscribedPillText: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: '#0B3D1E',
+  },
+  expiryStrip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: '#FBEAE8',
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    marginTop: 12,
+    borderWidth: 1,
+    borderColor: '#F3C9C4',
+  },
+  expiryStripText: {
+    flex: 1,
+    fontSize: 12.5,
+    fontWeight: '700',
+    color: '#C0392B',
   },
   statsCard: {
     backgroundColor: '#FFFFFF',

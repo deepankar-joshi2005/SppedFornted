@@ -20,8 +20,10 @@ import {
 import Svg, { Circle } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import NotificationBell from '../components/NotificationBell';
+import SubscriptionShutterAd, { ShutterVariant } from '../components/SubscriptionShutterAd';
 import { resolveAssetUrl } from '../config/api';
 import { Nav } from '../navigation/types';
+import { getMySubscription } from '../services/subscription.service';
 import {
   getDashboard,
   DashboardData,
@@ -135,6 +137,11 @@ const CATEGORY_ICONS: string[] = [
   'book-outline', 'flash-outline', 'star-outline', 'clipboard-outline',
 ];
 
+// The subscription shutter ad shows at most once per cold app launch. This
+// module-level flag survives tab switches / Home remounts but resets to false
+// on a fresh JS launch (app closed & reopened) — exactly the desired cadence.
+let shutterShownThisLaunch = false;
+
 export default function HomeScreen({ user, token, nav }: Props) {
   const { t } = useLanguage();
   const [data, setData] = useState<DashboardData | null>(null);
@@ -166,6 +173,59 @@ export default function HomeScreen({ user, token, nav }: Props) {
   const [upcomingMocks, setUpcomingMocks] = useState<UpcomingMockItem[]>([]);
   const upcomingFlatListRef = useRef<FlatList>(null);
   const [activeUpcomingIndex, setActiveUpcomingIndex] = useState(0);
+
+  // ── Subscription shutter ad ────────────────────────────────────────────────
+  const [shutterVisible, setShutterVisible] = useState(false);
+  const [shutterVariant, setShutterVariant] = useState<ShutterVariant>('promo');
+  const [shutterInfo, setShutterInfo] = useState<{
+    price: number;
+    originalPrice: number;
+    daysLeft: number;
+    expiresLabel: string;
+  }>({ price: 999, originalPrice: 0, daysLeft: 0, expiresLabel: '' });
+
+  useEffect(() => {
+    if (shutterShownThisLaunch) return;
+    let cancelled = false;
+    getMySubscription(token)
+      .then((sub) => {
+        if (cancelled || shutterShownThisLaunch) return;
+        // Active & healthy → no ad. Expiring soon → red renewal shutter.
+        // Not subscribed → promo shutter. Shown once per cold launch.
+        if (sub.active && !sub.current?.expiringSoon) return;
+
+        if (sub.active && sub.current?.expiringSoon) {
+          const expires = new Date(sub.current.expiresAt);
+          setShutterVariant('expiry');
+          setShutterInfo({
+            price: sub.plan.price,
+            originalPrice: sub.plan.originalPrice,
+            daysLeft: sub.current.daysLeft,
+            expiresLabel: Number.isNaN(expires.getTime())
+              ? ''
+              : expires.toLocaleDateString('en-IN', {
+                  day: '2-digit',
+                  month: 'short',
+                  year: 'numeric',
+                }),
+          });
+        } else {
+          setShutterVariant('promo');
+          setShutterInfo({
+            price: sub.plan.price,
+            originalPrice: sub.plan.originalPrice,
+            daysLeft: 0,
+            expiresLabel: '',
+          });
+        }
+        shutterShownThisLaunch = true;
+        setShutterVisible(true);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [token]);
 
   // Keep ref in sync with animated value at all times
   useEffect(() => {
@@ -1347,6 +1407,20 @@ export default function HomeScreen({ user, token, nav }: Props) {
           <Ionicons name="logo-whatsapp" size={30} color="#FFFFFF" />
         </View>
       )}
+
+      <SubscriptionShutterAd
+        visible={shutterVisible}
+        variant={shutterVariant}
+        price={shutterInfo.price}
+        originalPrice={shutterInfo.originalPrice}
+        daysLeft={shutterInfo.daysLeft}
+        expiresLabel={shutterInfo.expiresLabel}
+        onClose={() => setShutterVisible(false)}
+        onSubscribe={() => {
+          setShutterVisible(false);
+          nav.push({ name: 'subscription' });
+        }}
+      />
       </View>
     </SafeAreaView>
   );

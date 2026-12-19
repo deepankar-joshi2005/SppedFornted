@@ -130,6 +130,12 @@ export default function AdminHomeScreen({ user, token, nav }: Props) {
       icon: 'share-social-outline',
       onPress: () => nav.push({ name: 'socialMedia' }),
     },
+    {
+      key: 'manageSubscriptions',
+      label: 'Subscriptions & Payments',
+      icon: 'diamond-outline',
+      onPress: () => nav.push({ name: 'subscriptions' }),
+    },
   ];
 
   const initials = user.name

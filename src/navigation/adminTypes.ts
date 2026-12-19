@@ -40,6 +40,7 @@ export type AdminRoute =
   | { name: 'pyq' }
   | { name: 'ebooks' }
   | { name: 'socialMedia' }
+  | { name: 'subscriptions' }
   | { name: 'changePassword' };
 
 export type AdminNav = {
