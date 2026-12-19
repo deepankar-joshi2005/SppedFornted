@@ -5,18 +5,17 @@ import {
   Animated,
   Dimensions,
   Easing,
+  Image,
   Pressable,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { GOLD } from '../theme/colors';
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
-// Shutter rises from the bottom and covers ~38% of the screen — like an
-// in-app ad banner sliding up into view.
-const SHUTTER_HEIGHT = Math.round(SCREEN_HEIGHT * 0.38);
+const OFFSCREEN = Math.round(SCREEN_HEIGHT * 0.6);
+const LOGO = require('../../assets/icon.png');
 
 export type ShutterVariant = 'promo' | 'expiry';
 
@@ -37,14 +36,14 @@ export default function SubscriptionShutterAd({
   variant,
   brand = 'SPEED EDUCATION',
   price = 999,
-  originalPrice,
+  originalPrice = 2999,
   daysLeft = 0,
   expiresLabel,
   onClose,
   onSubscribe,
 }: Props) {
   const insets = useSafeAreaInsets();
-  const translateY = useRef(new Animated.Value(SHUTTER_HEIGHT + 60)).current;
+  const translateY = useRef(new Animated.Value(OFFSCREEN)).current;
   const backdrop = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -52,18 +51,18 @@ export default function SubscriptionShutterAd({
       Animated.parallel([
         Animated.timing(translateY, {
           toValue: 0,
-          duration: 420,
+          duration: 400,
           easing: Easing.out(Easing.cubic),
           useNativeDriver: true,
         }),
         Animated.timing(backdrop, {
           toValue: 1,
-          duration: 420,
+          duration: 400,
           useNativeDriver: true,
         }),
       ]).start();
     } else {
-      translateY.setValue(SHUTTER_HEIGHT + 60);
+      translateY.setValue(OFFSCREEN);
       backdrop.setValue(0);
     }
   }, [visible, translateY, backdrop]);
@@ -71,181 +70,404 @@ export default function SubscriptionShutterAd({
   if (!visible) return null;
 
   const isExpiry = variant === 'expiry';
-  const panelHeight = SHUTTER_HEIGHT + insets.bottom;
 
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
+      {/* Dim backdrop */}
       <Animated.View style={[styles.backdrop, { opacity: backdrop }]}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
       </Animated.View>
 
+      {/* Sheet */}
       <Animated.View
         style={[
-          styles.shutter,
-          { height: panelHeight, paddingBottom: insets.bottom + 14, transform: [{ translateY }] },
+          styles.sheet,
+          { paddingBottom: insets.bottom + 16, transform: [{ translateY }] },
         ]}
       >
-        <LinearGradient
-          colors={isExpiry ? ['#7F1D1D', '#B91C1C'] : ['#0F1B3B', '#20306A']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={StyleSheet.absoluteFill}
-        />
+        {/* Decorative yellow blob — top-right */}
+        <View style={styles.blobTopRight} pointerEvents="none" />
+        {/* Decorative yellow blob — bottom-left */}
+        <View style={styles.blobBottomLeft} pointerEvents="none" />
 
-        {/* Close / cut */}
-        <Pressable style={styles.closeBtn} onPress={onClose} hitSlop={10}>
-          <Ionicons name="close" size={20} color="#FFFFFF" />
-        </Pressable>
-
+        {/* Drag handle */}
         <View style={styles.handle} />
 
-        {/* Brand */}
-        <View style={styles.brandRow}>
-          <View style={styles.brandBadge}>
-            <Ionicons name={isExpiry ? 'warning' : 'diamond'} size={16} color="#12255A" />
+        {/* Close button */}
+        <Pressable style={styles.closeBtn} onPress={onClose} hitSlop={12}>
+          <View style={styles.closeBtnInner}>
+            <Text style={styles.closeBtnText}>✕</Text>
           </View>
-          <Text style={styles.brandText}>{brand}</Text>
-        </View>
+        </Pressable>
 
         {isExpiry ? (
-          <>
-            <Text style={styles.headline}>Your Plan is Expiring!</Text>
-            <Text style={styles.subline}>
-              Only {daysLeft} day{daysLeft === 1 ? '' : 's'} left
-              {expiresLabel ? ` • Expires ${expiresLabel}` : ''}. Renew now so you don't lose access
-              to tests, notes & PYQs.
-            </Text>
-          </>
-        ) : (
-          <>
-            <Text style={styles.headline}>1 Year All-Access Plan</Text>
+          /* ─── EXPIRY VARIANT ─────────────────────────────────── */
+          <View style={styles.body}>
+            {/* Brand row */}
+            <View style={styles.brandRow}>
+              <View style={styles.logoBadge}>
+                <Image source={LOGO} style={styles.logoImg} resizeMode="contain" />
+              </View>
+              <Text style={styles.brandLabel}>{brand}</Text>
+            </View>
+
+            {/* Alert icon + headline */}
+            <View style={styles.expiryAlertRow}>
+              <View style={styles.expiryIconCircle}>
+                <Ionicons name="warning" size={22} color="#D97706" />
+              </View>
+              <View style={{ flex: 1, marginLeft: 12 }}>
+                <Text style={styles.expiryHeadline}>Your Plan is Expiring!</Text>
+                <Text style={styles.expirySubline}>
+                  Only{' '}
+                  <Text style={styles.expiryDaysBold}>
+                    {daysLeft} day{daysLeft === 1 ? '' : 's'}
+                  </Text>{' '}
+                  left{expiresLabel ? ` • Expires ${expiresLabel}` : ''}
+                </Text>
+              </View>
+            </View>
+
+            {/* Renew info */}
+            <View style={styles.expiryInfoBox}>
+              <Ionicons name="rocket" size={16} color="#D97706" style={{ marginRight: 8 }} />
+              <Text style={styles.expiryInfoText}>
+                Renew now to keep access to ALL tests, sectional, PYQs &amp; e-books.
+              </Text>
+            </View>
+
+            {/* Price row */}
             <View style={styles.priceRow}>
-              <Text style={styles.priceOnly}>Only</Text>
-              <Text style={styles.priceValue}>₹{price}</Text>
+              <Text style={styles.priceOnly}>Renew at</Text>
+              <View style={styles.pricePill}>
+                <Text style={styles.pricePillText}>₹{price}</Text>
+              </View>
               <Text style={styles.priceYear}>/year</Text>
               {!!originalPrice && originalPrice > price && (
                 <Text style={styles.priceStrike}>₹{originalPrice}</Text>
               )}
             </View>
-            <Text style={styles.subline}>
-              Unlock ALL test series, sectional tests, PYQs & premium e-books — everything free for a
-              full year.
-            </Text>
-          </>
+
+            {/* CTA */}
+            <Pressable onPress={onSubscribe} style={styles.ctaWrap}>
+              <LinearGradient
+                colors={['#FBBF24', '#F59E0B']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={styles.cta}
+              >
+                <Text style={styles.ctaText}>RENEW NOW</Text>
+                <Ionicons name="arrow-forward" size={18} color="#1E3A5F" />
+              </LinearGradient>
+            </Pressable>
+
+            <Pressable onPress={onClose} hitSlop={8}>
+              <Text style={styles.laterText}>Maybe later</Text>
+            </Pressable>
+          </View>
+        ) : (
+          /* ─── PROMO VARIANT ──────────────────────────────────── */
+          <View style={styles.body}>
+            {/* Brand row */}
+            <View style={styles.brandRow}>
+              <View style={styles.logoBadge}>
+                <Image source={LOGO} style={styles.logoImg} resizeMode="contain" />
+              </View>
+              <Text style={styles.brandLabel}>{brand}</Text>
+            </View>
+
+            {/* Headline */}
+            <Text style={styles.promoHeadline}>1 Year All-Access Plan</Text>
+
+            {/* Price row */}
+            <View style={styles.priceRow}>
+              <Text style={styles.priceOnly}>Only</Text>
+              <View style={styles.pricePill}>
+                <Text style={styles.pricePillText}>₹{price}</Text>
+              </View>
+              <Text style={styles.priceYear}>/year</Text>
+              {!!originalPrice && originalPrice > price && (
+                <Text style={styles.priceStrike}>₹{originalPrice}</Text>
+              )}
+            </View>
+
+            {/* Sub-description */}
+            <View style={styles.promoDescRow}>
+              <Text style={styles.promoDescEmoji}>🚀</Text>
+              <Text style={styles.promoDescText}>
+                Unlock ALL tests, sectional, PYQs &amp; e-books — free for a full year.
+              </Text>
+            </View>
+
+            {/* CTA */}
+            <Pressable onPress={onSubscribe} style={styles.ctaWrap}>
+              <LinearGradient
+                colors={['#FBBF24', '#F59E0B']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={styles.cta}
+              >
+                <Text style={styles.ctaText}>SUBSCRIBE NOW</Text>
+                <Ionicons name="arrow-forward" size={18} color="#1E3A5F" />
+              </LinearGradient>
+            </Pressable>
+
+            <Pressable onPress={onClose} hitSlop={8}>
+              <Text style={styles.laterText}>Maybe later</Text>
+            </Pressable>
+          </View>
         )}
-
-        <Pressable style={styles.ctaWrap} onPress={onSubscribe}>
-          <LinearGradient
-            colors={isExpiry ? ['#FACC15', '#F59E0B'] : ['#F6C544', '#EAA510']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
-            style={styles.cta}
-          >
-            <Text style={styles.ctaText}>{isExpiry ? 'RENEW NOW' : 'SUBSCRIBE NOW'}</Text>
-            <Ionicons name="arrow-forward" size={18} color="#12255A" />
-          </LinearGradient>
-        </Pressable>
-
-        <Pressable onPress={onClose} hitSlop={8}>
-          <Text style={styles.laterText}>Maybe later</Text>
-        </Pressable>
       </Animated.View>
     </View>
   );
 }
 
+const BLOB_SIZE = 160;
+
 const styles = StyleSheet.create({
   backdrop: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
+    ...StyleSheet.absoluteFillObject,
     backgroundColor: 'rgba(0,0,0,0.45)',
   },
-  shutter: {
+
+  /* ── Sheet ── */
+  sheet: {
     position: 'absolute',
     left: 0,
     right: 0,
     bottom: 0,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    backgroundColor: '#FFFFFF',
+    borderTopLeftRadius: 26,
+    borderTopRightRadius: 26,
     overflow: 'hidden',
-    paddingHorizontal: 22,
-    paddingTop: 14,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
-    elevation: 24,
+    shadowOffset: { width: 0, height: -6 },
+    shadowOpacity: 0.18,
+    shadowRadius: 18,
+    elevation: 28,
   },
+
+  /* Decorative blobs */
+  blobTopRight: {
+    position: 'absolute',
+    top: -40,
+    right: -40,
+    width: BLOB_SIZE,
+    height: BLOB_SIZE,
+    borderRadius: BLOB_SIZE / 2,
+    backgroundColor: '#FEF3C7',
+    opacity: 0.9,
+  },
+  blobBottomLeft: {
+    position: 'absolute',
+    bottom: -50,
+    left: -50,
+    width: BLOB_SIZE + 20,
+    height: BLOB_SIZE + 20,
+    borderRadius: (BLOB_SIZE + 20) / 2,
+    backgroundColor: '#FEF3C7',
+    opacity: 0.75,
+  },
+
+  handle: {
+    width: 40,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: '#D1D5DB',
+    alignSelf: 'center',
+    marginTop: 10,
+    marginBottom: 2,
+  },
+
   closeBtn: {
     position: 'absolute',
-    top: 12,
-    right: 14,
+    top: 14,
+    right: 16,
+    zIndex: 10,
+  },
+  closeBtnInner: {
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: 'rgba(255,255,255,0.18)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 2,
-  },
-  handle: {
-    width: 42,
-    height: 4.5,
-    borderRadius: 3,
-    backgroundColor: 'rgba(255,255,255,0.4)',
-    alignSelf: 'center',
-    marginBottom: 14,
-  },
-  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  brandBadge: {
-    width: 30,
-    height: 30,
-    borderRadius: 9,
-    backgroundColor: GOLD,
+    backgroundColor: '#F3F4F6',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  brandText: { fontSize: 13, fontWeight: '900', color: '#FFFFFF', letterSpacing: 1 },
-  headline: { fontSize: 24, fontWeight: '900', color: '#FFFFFF', marginTop: 14, letterSpacing: -0.5 },
-  priceRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 6, marginTop: 8 },
-  priceOnly: { fontSize: 14, color: '#C5D2F0', fontWeight: '700', marginBottom: 6 },
-  priceValue: { fontSize: 36, fontWeight: '900', color: GOLD, letterSpacing: -1, lineHeight: 38 },
-  priceYear: { fontSize: 14, color: '#C5D2F0', fontWeight: '600', marginBottom: 6 },
+  closeBtnText: {
+    fontSize: 14,
+    color: '#374151',
+    fontWeight: '700',
+    lineHeight: 16,
+  },
+
+  body: {
+    paddingHorizontal: 22,
+    paddingTop: 14,
+  },
+
+  /* Brand row */
+  brandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 10,
+  },
+  logoBadge: {
+    width: 40,
+    height: 40,
+    borderRadius: 10,
+    backgroundColor: '#FEF3C7',
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  logoImg: { width: 34, height: 34, borderRadius: 8 },
+  brandLabel: {
+    fontSize: 13,
+    fontWeight: '900',
+    color: '#1E3A5F',
+    letterSpacing: 0.8,
+  },
+
+  /* Promo headline */
+  promoHeadline: {
+    fontSize: 22,
+    fontWeight: '900',
+    color: '#1E3A5F',
+    marginBottom: 10,
+    letterSpacing: -0.3,
+  },
+
+  /* Price row — shared */
+  priceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 12,
+  },
+  priceOnly: {
+    fontSize: 15,
+    color: '#374151',
+    fontWeight: '600',
+  },
+  pricePill: {
+    backgroundColor: '#FBBF24',
+    borderRadius: 24,
+    paddingHorizontal: 16,
+    paddingVertical: 5,
+  },
+  pricePillText: {
+    fontSize: 24,
+    fontWeight: '900',
+    color: '#1E3A5F',
+    letterSpacing: -0.5,
+  },
+  priceYear: {
+    fontSize: 14,
+    color: '#6B7280',
+    fontWeight: '600',
+  },
   priceStrike: {
     fontSize: 15,
-    color: '#A9B8DE',
+    color: '#9CA3AF',
     textDecorationLine: 'line-through',
     fontWeight: '600',
-    marginBottom: 7,
-    marginLeft: 4,
   },
-  subline: { fontSize: 13, color: '#E2E8F7', marginTop: 10, lineHeight: 18 },
+
+  /* Promo description */
+  promoDescRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+    marginBottom: 18,
+  },
+  promoDescEmoji: { fontSize: 16, lineHeight: 20 },
+  promoDescText: {
+    flex: 1,
+    fontSize: 13.5,
+    color: '#374151',
+    lineHeight: 19,
+    fontWeight: '500',
+  },
+
+  /* Expiry */
+  expiryAlertRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    marginBottom: 12,
+  },
+  expiryIconCircle: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#FEF3C7',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  expiryHeadline: {
+    fontSize: 20,
+    fontWeight: '900',
+    color: '#1E3A5F',
+    letterSpacing: -0.3,
+  },
+  expirySubline: {
+    fontSize: 13,
+    color: '#6B7280',
+    marginTop: 2,
+    fontWeight: '500',
+  },
+  expiryDaysBold: {
+    color: '#D97706',
+    fontWeight: '800',
+  },
+  expiryInfoBox: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    backgroundColor: '#FFFBEB',
+    borderRadius: 10,
+    padding: 10,
+    marginBottom: 14,
+    borderWidth: 1,
+    borderColor: '#FDE68A',
+  },
+  expiryInfoText: {
+    flex: 1,
+    fontSize: 13,
+    color: '#92400E',
+    lineHeight: 18,
+    fontWeight: '500',
+  },
+
+  /* CTA */
   ctaWrap: {
-    marginTop: 18,
-    borderRadius: 14,
+    borderRadius: 16,
     overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.2,
-    shadowRadius: 5,
-    elevation: 4,
+    marginBottom: 10,
+    shadowColor: '#F59E0B',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.35,
+    shadowRadius: 8,
+    elevation: 6,
   },
   cta: {
-    height: 52,
+    height: 54,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: 10,
   },
-  ctaText: { fontSize: 15.5, fontWeight: '900', color: '#12255A', letterSpacing: 0.3 },
+  ctaText: {
+    fontSize: 16,
+    fontWeight: '900',
+    color: '#1E3A5F',
+    letterSpacing: 0.5,
+  },
+
   laterText: {
     textAlign: 'center',
-    color: '#C5D2F0',
-    fontSize: 13,
+    color: '#9CA3AF',
+    fontSize: 13.5,
     fontWeight: '600',
-    marginTop: 12,
+    paddingVertical: 6,
   },
 });

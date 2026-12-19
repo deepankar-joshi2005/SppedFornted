@@ -1396,7 +1396,7 @@ export default function HomeScreen({ user, token, nav }: Props) {
         )}
       </ScrollView>
 
-      {fabVisible && fabPos && (
+      {fabVisible && fabPos && !shutterVisible && (
         <View
           style={[styles.whatsappFab, { left: fabPos.x, top: fabPos.y }]}
           {...fabPanResponder.panHandlers}
