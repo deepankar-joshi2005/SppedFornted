@@ -38,6 +38,7 @@ export type AdminRoute =
   | { name: 'teacherInfo' }
   | { name: 'successStories' }
   | { name: 'pyq' }
+  | { name: 'pyqPapers'; category: string; categoryIcon?: string | null }
   | { name: 'ebooks' }
   | { name: 'socialMedia' }
   | { name: 'subscriptions' }
@@ -87,6 +88,7 @@ export const adminRouteTab = (route: AdminRoute): AdminTabKey | null => {
   if (route.name === 'attemptReview') return 'students';
   if (route.name === 'resultsForTest') return 'results';
   if (route.name === 'pyq') return 'pyq';
+  if (route.name === 'pyqPapers') return 'pyq';
   if (route.name === 'ebooks') return 'ebooks';
   if (route.name === 'sectional') return 'sectional';
   if (route.name === 'createSeriesStep1' && route.kind === 'sectional') return 'sectional';

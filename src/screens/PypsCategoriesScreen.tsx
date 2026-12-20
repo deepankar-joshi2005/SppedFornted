@@ -67,9 +67,11 @@ export default function PypsCategoriesScreen({ token, nav }: Props) {
     const counts = new Map<string, { count: number; icon?: string | null }>();
     for (const p of papers) {
       const existing = counts.get(p.category);
+      // Prefer the PYQ category's own icon for the category cover; fall back to
+      // a paper's icon only when the category has none.
       counts.set(p.category, {
         count: (existing?.count ?? 0) + 1,
-        icon: p.categoryIcon || existing?.icon || null,
+        icon: p.categoryCoverIcon || existing?.icon || p.categoryIcon || null,
       });
     }
     for (const [category, data] of counts) {

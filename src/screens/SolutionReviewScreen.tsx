@@ -1,30 +1,30 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Dimensions,
+  FlatList,
   Image,
-  LayoutChangeEvent,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
+  ListRenderItemInfo,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
+  ViewToken,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import NotificationBell from '../components/NotificationBell';
 import { resolveAssetUrl } from '../config/api';
 import { Nav } from '../navigation/types';
-import { getSolutions, SolutionQuestion, SolutionsResponse } from '../services/attempts.service';
+import { getResult, getSolutions, SolutionQuestion, SolutionsResponse } from '../services/attempts.service';
 import {
   getQuestionForLanguageAsync,
   getQuestionForLanguageSync,
   preloadQuestionTranslations,
   TranslatedQuestionResult,
 } from '../services/translate.service';
-import { ERROR, MUTED, NAVY } from '../theme/colors';
+import { ERROR, GOLD, MUTED, NAVY } from '../theme/colors';
 
 type Props = {
   token: string;
@@ -35,21 +35,25 @@ type Props = {
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
 const SCREEN_WIDTH = Dimensions.get('window').width;
 const QUESTION_IMAGE_HEIGHT = Math.min(260, SCREEN_WIDTH * 0.62);
-// A tapped question is scrolled to sit just below the sticky section tab bar.
-const SCROLL_TOP_PADDING = 12;
+const GREEN = '#2E9E5B';
+
+type StatusFilter = 'all' | 'correct' | 'wrong' | 'skipped';
+
+const questionStatus = (q: SolutionQuestion): Exclude<StatusFilter, 'all'> =>
+  q.isCorrect === null ? 'skipped' : q.isCorrect ? 'correct' : 'wrong';
 
 export default function SolutionReviewScreen({ token, attemptId, nav }: Props) {
   const [data, setData] = useState<SolutionsResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [language, setLanguage] = useState<'Hindi' | 'English'>('English');
-  const [scrollY, setScrollY] = useState(0);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  // -1 = all sections; otherwise an index into `sections`.
+  const [sectionFilter, setSectionFilter] = useState(-1);
+  const [scorePercent, setScorePercent] = useState<number | null>(null);
 
-  const scrollRef = useRef<ScrollView>(null);
-  // Y offset (within the scroll content) of each question, keyed by its 1-based
-  // global index. Populated via each question block's onLayout so a section tab
-  // can scroll straight to the first question of that section.
-  const offsetsRef = useRef<Record<number, number>>({});
+  const listRef = useRef<FlatList<SolutionQuestion>>(null);
 
   useEffect(() => {
     (async () => {
@@ -66,31 +70,100 @@ export default function SolutionReviewScreen({ token, attemptId, nav }: Props) {
     })();
   }, [token, attemptId]);
 
+  // Overall score % (accounts for negative marking) only comes from the result
+  // endpoint; if it's locked/unavailable we just hide the Score stat.
+  useEffect(() => {
+    getResult(token, attemptId)
+      .then((r) => setScorePercent(r.scorePercent))
+      .catch(() => setScorePercent(null));
+  }, [token, attemptId]);
+
   const sections = data?.subjectSections ?? [];
+  const questions = data?.questions ?? [];
 
-  // Which section tab is "active" = the section containing the top-most visible
-  // question, derived from the measured offsets and the current scroll position.
-  const activeSectionIndex = useMemo(() => {
-    if (sections.length === 0 || !data) return 0;
-    const probe = scrollY + SCROLL_TOP_PADDING + 8;
-    let currentIndex = 1;
-    for (const q of data.questions) {
-      const off = offsetsRef.current[q.index];
-      if (off !== undefined && off <= probe) currentIndex = q.index;
+  // Questions within the selected section (or all, when sectionFilter === -1).
+  const sectionQuestions = useMemo(() => {
+    if (sectionFilter < 0 || !sections[sectionFilter]) return questions;
+    const s = sections[sectionFilter];
+    return questions.filter((q) => q.index >= s.startNo && q.index <= s.endNo);
+  }, [questions, sections, sectionFilter]);
+
+  // Correct / wrong / skipped tallies for the current section selection, shown
+  // in the tappable count strip.
+  const counts = useMemo(() => {
+    let correct = 0;
+    let wrong = 0;
+    let skipped = 0;
+    for (const q of sectionQuestions) {
+      const st = questionStatus(q);
+      if (st === 'correct') correct += 1;
+      else if (st === 'wrong') wrong += 1;
+      else skipped += 1;
     }
-    const idx = sections.findIndex((s) => currentIndex >= s.startNo && currentIndex <= s.endNo);
-    return idx < 0 ? 0 : idx;
-  }, [scrollY, sections, data]);
+    return { total: sectionQuestions.length, correct, wrong, skipped };
+  }, [sectionQuestions]);
 
-  const handleScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    setScrollY(e.nativeEvent.contentOffset.y);
-  };
+  // Final list shown in the pager = section filter ∩ status filter.
+  const visibleQuestions = useMemo(() => {
+    if (statusFilter === 'all') return sectionQuestions;
+    return sectionQuestions.filter((q) => questionStatus(q) === statusFilter);
+  }, [sectionQuestions, statusFilter]);
 
-  const scrollToSection = (startNo: number) => {
-    const y = offsetsRef.current[startNo];
-    if (y === undefined) return;
-    scrollRef.current?.scrollTo({ y: Math.max(0, y - SCROLL_TOP_PADDING), animated: true });
-  };
+  const visibleCount = visibleQuestions.length;
+
+  // Whenever a filter changes, jump back to the first matching question.
+  useEffect(() => {
+    setCurrentIndex(0);
+    listRef.current?.scrollToOffset({ offset: 0, animated: false });
+  }, [statusFilter, sectionFilter]);
+
+  const goToIndex = useCallback(
+    (idx: number) => {
+      if (visibleCount === 0) return;
+      const clamped = Math.max(0, Math.min(idx, visibleCount - 1));
+      listRef.current?.scrollToIndex({ index: clamped, animated: true });
+      setCurrentIndex(clamped);
+    },
+    [visibleCount],
+  );
+
+  // Keep the active question in sync as the user swipes between pages.
+  const viewabilityConfig = useRef({ viewAreaCoveragePercentThreshold: 50 });
+  const onViewableItemsChanged = useRef((info: { viewableItems: ViewToken[] }) => {
+    const first = info.viewableItems[0];
+    if (first?.index != null) setCurrentIndex(first.index);
+  });
+
+  const renderQuestion = ({ item: q }: ListRenderItemInfo<SolutionQuestion>) => (
+    <View style={[styles.page, { width: SCREEN_WIDTH }]}>
+      <ScrollView
+        style={styles.pageScroll}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.statusRow}>
+          <Text
+            style={[
+              styles.statusText,
+              { color: q.isCorrect === null ? MUTED : q.isCorrect ? '#2E9E5B' : ERROR },
+            ]}
+          >
+            {q.isCorrect === null
+              ? 'Skipped'
+              : q.isCorrect
+                ? 'Correct'
+                : `Incorrect (Option ${OPTION_LETTERS[q.selectedOption ?? 0]} selected)`}
+          </Text>
+          <View style={styles.qNoPill}>
+            <Text style={styles.qNoPillText}>
+              Q{q.index} / {q.total}
+            </Text>
+          </View>
+        </View>
+        <QuestionBlock question={q} language={language} />
+      </ScrollView>
+    </View>
+  );
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
@@ -151,21 +224,78 @@ export default function SolutionReviewScreen({ token, attemptId, nav }: Props) {
         </View>
       )}
 
-      {/* Section tabs — tap to jump to that subject's first question */}
-      {!!data && sections.length > 0 && (
+      {/* Tappable count strip — doubles as the status filter */}
+      {!!data && (
+        <View style={styles.summaryStrip}>
+          <FilterStat
+            label="Total"
+            value={counts.total}
+            color={NAVY}
+            active={statusFilter === 'all'}
+            onPress={() => setStatusFilter('all')}
+          />
+          <View style={styles.summaryDivider} />
+          <FilterStat
+            label="Correct"
+            value={counts.correct}
+            color={GREEN}
+            active={statusFilter === 'correct'}
+            onPress={() => setStatusFilter('correct')}
+          />
+          <View style={styles.summaryDivider} />
+          <FilterStat
+            label="Incorrect"
+            value={counts.wrong}
+            color={ERROR}
+            active={statusFilter === 'wrong'}
+            onPress={() => setStatusFilter('wrong')}
+          />
+          <View style={styles.summaryDivider} />
+          <FilterStat
+            label="Left"
+            value={counts.skipped}
+            color={MUTED}
+            active={statusFilter === 'skipped'}
+            onPress={() => setStatusFilter('skipped')}
+          />
+          {scorePercent !== null && (
+            <>
+              <View style={styles.summaryDivider} />
+              <View style={styles.summaryItem}>
+                <Text style={[styles.summaryValue, { color: GOLD }]}>{scorePercent}%</Text>
+                <Text style={styles.summaryLabel}>Score</Text>
+                <View style={styles.summaryUnderline} />
+              </View>
+            </>
+          )}
+        </View>
+      )}
+
+      {/* Section filter — only when the test is split into sections */}
+      {!!data && sections.length > 1 && (
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
           style={styles.subjectTabsScroll}
           contentContainerStyle={styles.subjectTabsRow}
         >
+          <Pressable
+            style={[styles.subjectTab, sectionFilter === -1 && styles.subjectTabActive]}
+            onPress={() => setSectionFilter(-1)}
+          >
+            <Text
+              style={[styles.subjectTabText, sectionFilter === -1 && styles.subjectTabTextActive]}
+            >
+              All Sections
+            </Text>
+          </Pressable>
           {sections.map((section, i) => {
-            const isActive = i === activeSectionIndex;
+            const isActive = i === sectionFilter;
             return (
               <Pressable
                 key={`${section.name}-${i}`}
                 style={[styles.subjectTab, isActive && styles.subjectTabActive]}
-                onPress={() => scrollToSection(section.startNo)}
+                onPress={() => setSectionFilter(i)}
               >
                 <Text style={[styles.subjectTabText, isActive && styles.subjectTabTextActive]}>
                   {section.name}
@@ -176,47 +306,102 @@ export default function SolutionReviewScreen({ token, attemptId, nav }: Props) {
         </ScrollView>
       )}
 
-      {!!data && (
-        <ScrollView
-          ref={scrollRef}
-          contentContainerStyle={styles.scrollContent}
-          onScroll={handleScroll}
-          scrollEventThrottle={16}
-          showsVerticalScrollIndicator={false}
-        >
-          {data.questions.map((q) => (
-            <View
-              key={q.id}
-              style={styles.questionWrap}
-              onLayout={(e: LayoutChangeEvent) => {
-                offsetsRef.current[q.index] = e.nativeEvent.layout.y;
-              }}
+      {!!data && visibleCount === 0 && (
+        <View style={styles.emptyBox}>
+          <Text style={styles.emptyText}>No questions in this category.</Text>
+        </View>
+      )}
+
+      {!!data && visibleCount > 0 && (
+        <>
+          <FlatList
+            ref={listRef}
+            data={visibleQuestions}
+            keyExtractor={(q) => q.id}
+            renderItem={renderQuestion}
+            horizontal
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            style={styles.pager}
+            initialNumToRender={1}
+            windowSize={3}
+            getItemLayout={(_, index) => ({
+              length: SCREEN_WIDTH,
+              offset: SCREEN_WIDTH * index,
+              index,
+            })}
+            onScrollToIndexFailed={({ index }) => {
+              setTimeout(() => listRef.current?.scrollToIndex({ index, animated: true }), 60);
+            }}
+            onViewableItemsChanged={onViewableItemsChanged.current}
+            viewabilityConfig={viewabilityConfig.current}
+          />
+
+          <View style={styles.navBar}>
+            <Pressable
+              style={[styles.navBtn, currentIndex === 0 && styles.navBtnDisabled]}
+              onPress={() => goToIndex(currentIndex - 1)}
+              disabled={currentIndex === 0}
             >
-              <View style={styles.statusRow}>
-                <Text
-                  style={[
-                    styles.statusText,
-                    { color: q.isCorrect === null ? MUTED : q.isCorrect ? '#2E9E5B' : ERROR },
-                  ]}
-                >
-                  {q.isCorrect === null
-                    ? 'Skipped'
-                    : q.isCorrect
-                      ? 'Correct'
-                      : `Incorrect (Option ${OPTION_LETTERS[q.selectedOption ?? 0]} selected)`}
-                </Text>
-                <View style={styles.qNoPill}>
-                  <Text style={styles.qNoPillText}>
-                    Q{q.index} / {q.total}
-                  </Text>
-                </View>
-              </View>
-              <QuestionBlock question={q} language={language} />
-            </View>
-          ))}
-        </ScrollView>
+              <Ionicons
+                name="chevron-back"
+                size={18}
+                color={currentIndex === 0 ? MUTED : '#FFFFFF'}
+              />
+              <Text style={[styles.navBtnText, currentIndex === 0 && styles.navBtnTextDisabled]}>
+                Previous
+              </Text>
+            </Pressable>
+
+            <Text style={styles.navCounter}>
+              {currentIndex + 1} / {visibleCount}
+            </Text>
+
+            <Pressable
+              style={[styles.navBtn, currentIndex === visibleCount - 1 && styles.navBtnDisabled]}
+              onPress={() => goToIndex(currentIndex + 1)}
+              disabled={currentIndex === visibleCount - 1}
+            >
+              <Text
+                style={[
+                  styles.navBtnText,
+                  currentIndex === visibleCount - 1 && styles.navBtnTextDisabled,
+                ]}
+              >
+                Next
+              </Text>
+              <Ionicons
+                name="chevron-forward"
+                size={18}
+                color={currentIndex === visibleCount - 1 ? MUTED : '#FFFFFF'}
+              />
+            </Pressable>
+          </View>
+        </>
       )}
     </SafeAreaView>
+  );
+}
+
+function FilterStat({
+  label,
+  value,
+  color,
+  active,
+  onPress,
+}: {
+  label: string;
+  value: number;
+  color: string;
+  active: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable style={styles.summaryItem} onPress={onPress} hitSlop={6}>
+      <Text style={[styles.summaryValue, { color }]}>{value}</Text>
+      <Text style={[styles.summaryLabel, active && { color, fontWeight: '800' }]}>{label}</Text>
+      <View style={[styles.summaryUnderline, active && { backgroundColor: color }]} />
+    </Pressable>
   );
 }
 
@@ -421,6 +606,53 @@ const styles = StyleSheet.create({
     fontSize: 13,
     textAlign: 'center',
   },
+  summaryStrip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#FFFFFF',
+    paddingVertical: 10,
+    paddingHorizontal: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: '#EDEBE4',
+  },
+  summaryItem: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  summaryValue: {
+    fontSize: 17,
+    fontWeight: '800',
+    color: NAVY,
+  },
+  summaryLabel: {
+    fontSize: 10,
+    color: MUTED,
+    marginTop: 2,
+  },
+  summaryUnderline: {
+    marginTop: 4,
+    height: 3,
+    width: 22,
+    borderRadius: 2,
+    backgroundColor: 'transparent',
+  },
+  summaryDivider: {
+    width: 1,
+    height: 28,
+    backgroundColor: '#EDEBE4',
+  },
+  emptyBox: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 24,
+  },
+  emptyText: {
+    fontSize: 13,
+    color: MUTED,
+    textAlign: 'center',
+  },
   subjectTabsScroll: {
     flexGrow: 0,
     flexShrink: 0,
@@ -459,11 +691,52 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     paddingBottom: 32,
   },
-  questionWrap: {
-    marginBottom: 20,
-    paddingBottom: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: '#EDEBE4',
+  pager: {
+    flex: 1,
+  },
+  page: {
+    flex: 1,
+  },
+  pageScroll: {
+    flex: 1,
+  },
+  navBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 14,
+    paddingTop: 10,
+    paddingBottom: 10,
+    borderTopWidth: 1,
+    borderTopColor: '#EDEBE4',
+    backgroundColor: '#FFFFFF',
+  },
+  navBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: NAVY,
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    minWidth: 112,
+    justifyContent: 'center',
+  },
+  navBtnDisabled: {
+    backgroundColor: '#EEEDE6',
+  },
+  navBtnText: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: '#FFFFFF',
+  },
+  navBtnTextDisabled: {
+    color: MUTED,
+  },
+  navCounter: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: NAVY,
   },
   statusRow: {
     flexDirection: 'row',

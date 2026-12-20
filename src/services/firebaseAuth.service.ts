@@ -1,6 +1,21 @@
+import Constants, { ExecutionEnvironment } from 'expo-constants';
 import type { ConfirmationResult } from '@react-native-firebase/auth';
 
 export type OtpConfirmation = ConfirmationResult;
+
+// Native Firebase (@react-native-firebase) is NOT bundled into Expo Go — only
+// into a development/production build. Detect Expo Go so we can show a clear
+// message instead of the cryptic "native module not found" crash, letting the
+// whole UI still be previewed in Expo Go (log in with an existing account;
+// only phone-OTP signup needs a real build).
+export const isExpoGo = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
+
+// True only in a dev/production build where the native Firebase SDK exists.
+export const isFirebaseAuthAvailable = !isExpoGo;
+
+const EXPO_GO_OTP_MESSAGE =
+  'Phone OTP verification only works in a development or production build, not in Expo Go. ' +
+  'To preview the app here, log in with an existing account.';
 
 // Loaded lazily (not at app startup) — importing this module at the top level
 // of SignUpScreen triggered the native Auth module before React Native's
@@ -10,6 +25,7 @@ export type OtpConfirmation = ConfirmationResult;
 const loadAuth = () => require('@react-native-firebase/auth') as typeof import('@react-native-firebase/auth');
 
 export const sendFirebaseOtp = async (mobile: string): Promise<OtpConfirmation> => {
+  if (isExpoGo) throw new Error(EXPO_GO_OTP_MESSAGE);
   const { getAuth, signInWithPhoneNumber } = loadAuth();
   return signInWithPhoneNumber(getAuth(), `+91${mobile}`);
 };
@@ -18,6 +34,7 @@ export const confirmFirebaseOtp = async (
   confirmation: OtpConfirmation,
   code: string
 ): Promise<string> => {
+  if (isExpoGo) throw new Error(EXPO_GO_OTP_MESSAGE);
   const { getAuth, signOut } = loadAuth();
   const credential = await confirmation.confirm(code);
   const idToken = await credential?.user.getIdToken();

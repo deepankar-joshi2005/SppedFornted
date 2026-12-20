@@ -6,6 +6,7 @@ export interface PyqItem {
   title: string;
   category: string;
   categoryIcon?: string | null;
+  categoryCoverIcon?: string | null;
   examName: string;
   year: number;
   fileUrl: string | null;

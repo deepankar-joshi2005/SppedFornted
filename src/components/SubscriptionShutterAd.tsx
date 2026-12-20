@@ -82,7 +82,7 @@ export default function SubscriptionShutterAd({
       <Animated.View
         style={[
           styles.sheet,
-          { paddingBottom: insets.bottom + 16, transform: [{ translateY }] },
+          { paddingBottom: insets.bottom + 8, transform: [{ translateY }] },
         ]}
       >
         {/* Decorative yellow blob — top-right */}
@@ -302,7 +302,7 @@ const styles = StyleSheet.create({
 
   body: {
     paddingHorizontal: 22,
-    paddingTop: 14,
+    paddingTop: 8,
   },
 
   /* Brand row */
@@ -310,7 +310,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    marginBottom: 10,
+    marginBottom: 6,
   },
   logoBadge: {
     width: 40,
@@ -331,10 +331,10 @@ const styles = StyleSheet.create({
 
   /* Promo headline */
   promoHeadline: {
-    fontSize: 22,
+    fontSize: 20,
     fontWeight: '900',
     color: '#1E3A5F',
-    marginBottom: 10,
+    marginBottom: 6,
     letterSpacing: -0.3,
   },
 
@@ -343,7 +343,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    marginBottom: 12,
+    marginBottom: 8,
   },
   priceOnly: {
     fontSize: 15,
@@ -353,11 +353,11 @@ const styles = StyleSheet.create({
   pricePill: {
     backgroundColor: '#FBBF24',
     borderRadius: 24,
-    paddingHorizontal: 16,
-    paddingVertical: 5,
+    paddingHorizontal: 14,
+    paddingVertical: 4,
   },
   pricePillText: {
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: '900',
     color: '#1E3A5F',
     letterSpacing: -0.5,
@@ -379,7 +379,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 8,
-    marginBottom: 18,
+    marginBottom: 12,
   },
   promoDescEmoji: { fontSize: 16, lineHeight: 20 },
   promoDescText: {
@@ -394,12 +394,12 @@ const styles = StyleSheet.create({
   expiryAlertRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    marginBottom: 12,
+    marginBottom: 8,
   },
   expiryIconCircle: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     backgroundColor: '#FEF3C7',
     alignItems: 'center',
     justifyContent: 'center',
@@ -425,8 +425,8 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     backgroundColor: '#FFFBEB',
     borderRadius: 10,
-    padding: 10,
-    marginBottom: 14,
+    padding: 8,
+    marginBottom: 10,
     borderWidth: 1,
     borderColor: '#FDE68A',
   },
@@ -440,24 +440,25 @@ const styles = StyleSheet.create({
 
   /* CTA */
   ctaWrap: {
-    borderRadius: 16,
+    borderRadius: 14,
     overflow: 'hidden',
-    marginBottom: 10,
+    marginTop: 4,
+    marginBottom: 6,
     shadowColor: '#F59E0B',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.35,
-    shadowRadius: 8,
-    elevation: 6,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.3,
+    shadowRadius: 6,
+    elevation: 5,
   },
   cta: {
-    height: 54,
+    height: 48,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,
   },
   ctaText: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '900',
     color: '#1E3A5F',
     letterSpacing: 0.5,
@@ -466,8 +467,9 @@ const styles = StyleSheet.create({
   laterText: {
     textAlign: 'center',
     color: '#9CA3AF',
-    fontSize: 13.5,
+    fontSize: 13,
     fontWeight: '600',
-    paddingVertical: 6,
+    paddingVertical: 4,
+    marginBottom: 2,
   },
 });

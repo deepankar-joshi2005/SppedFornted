@@ -4,6 +4,7 @@ import {
   ActivityIndicator,
   Alert,
   FlatList,
+  Image,
   Modal,
   Pressable,
   ScrollView,
@@ -14,20 +15,18 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AdminHeader from '../../components/admin/AdminHeader';
 import ImagePickerBox from '../../components/admin/ImagePickerBox';
-import PdfPickerBox, { PdfUploadResult } from '../../components/admin/PdfPickerBox';
 import ToggleRow from '../../components/admin/ToggleRow';
 import FormInput from '../../components/FormInput';
 import PrimaryButton from '../../components/PrimaryButton';
+import { resolveAssetUrl } from '../../config/api';
 import { AdminNav } from '../../navigation/adminTypes';
-import { getCategories } from '../../services/admin/categories.service';
 import {
-  AdminPyq,
-  createAdminPyq,
-  deleteAdminPyq,
-  getAdminPyqs,
-  updateAdminPyq,
-  uploadPyqPdf,
-} from '../../services/admin/pyq.service';
+  AdminPyqCategory,
+  createPyqCategory,
+  deletePyqCategory,
+  getPyqCategories,
+  updatePyqCategory,
+} from '../../services/admin/pyqCategories.service';
 import { ERROR, MUTED, NAVY, SOFT_SHADOW } from '../../theme/colors';
 
 type Props = {
@@ -36,37 +35,23 @@ type Props = {
 };
 
 export default function AdminPYQScreen({ token, nav }: Props) {
-  const [pyqs, setPyqs] = useState<AdminPyq[]>([]);
-  const [categories, setCategories] = useState<string[]>([]);
+  const [categories, setCategories] = useState<AdminPyqCategory[]>([]);
   const [loading, setLoading] = useState(true);
   const [modalVisible, setModalVisible] = useState(false);
-  const [editing, setEditing] = useState<AdminPyq | null>(null);
+  const [editing, setEditing] = useState<AdminPyqCategory | null>(null);
 
-  const [title, setTitle] = useState('');
-  const [category, setCategory] = useState('');
-  const [categoryIcon, setCategoryIcon] = useState<string | null>(null);
-  const [examName, setExamName] = useState('');
-  const [year, setYear] = useState('');
-  const [fileUrl, setFileUrl] = useState('');
-  const [fileName, setFileName] = useState('');
-  const [fileSize, setFileSize] = useState(0);
-  const [accessType, setAccessType] = useState<'free' | 'paid'>('free');
-  const [price, setPrice] = useState('');
-  const [coachingPrice, setCoachingPrice] = useState('');
+  const [name, setName] = useState('');
+  const [iconImage, setIconImage] = useState<string | null>(null);
   const [isActive, setIsActive] = useState(true);
   const [saving, setSaving] = useState(false);
 
   const load = async () => {
     setLoading(true);
     try {
-      const [pyqData, categoryData] = await Promise.all([
-        getAdminPyqs(token),
-        getCategories(token),
-      ]);
-      setPyqs(pyqData);
-      setCategories(categoryData.filter((c) => c.isActive).map((c) => c.name));
+      const data = await getPyqCategories(token);
+      setCategories(data);
     } catch (err) {
-      Alert.alert('Error', err instanceof Error ? err.message : 'Failed to load PYQ papers');
+      Alert.alert('Error', err instanceof Error ? err.message : 'Failed to load PYQ categories');
     } finally {
       setLoading(false);
     }
@@ -77,17 +62,8 @@ export default function AdminPYQScreen({ token, nav }: Props) {
   }, []);
 
   const resetForm = () => {
-    setTitle('');
-    setCategory('');
-    setCategoryIcon(null);
-    setExamName('');
-    setYear('');
-    setFileUrl('');
-    setFileName('');
-    setFileSize(0);
-    setAccessType('free');
-    setPrice('');
-    setCoachingPrice('');
+    setName('');
+    setIconImage(null);
     setIsActive(true);
   };
 
@@ -97,96 +73,67 @@ export default function AdminPYQScreen({ token, nav }: Props) {
     setModalVisible(true);
   };
 
-  const handleOpenEdit = (item: AdminPyq) => {
+  const handleOpenEdit = (item: AdminPyqCategory) => {
     setEditing(item);
-    setTitle(item.title);
-    setCategory(item.category);
-    setCategoryIcon(item.categoryIcon);
-    setExamName(item.examName);
-    setYear(String(item.year));
-    setFileUrl(item.fileUrl);
-    setFileName(item.fileUrl.split('/').pop() ?? '');
-    setFileSize(item.fileSize);
-    setAccessType(item.accessType);
-    setPrice(item.price ? String(item.price) : '');
-    setCoachingPrice(item.coachingPrice ? String(item.coachingPrice) : '');
+    setName(item.name);
+    setIconImage(item.iconImage);
     setIsActive(item.isActive);
     setModalVisible(true);
   };
 
-  const handlePdfChange = (result: PdfUploadResult | null) => {
-    setFileUrl(result?.url ?? '');
-    setFileName(result?.fileName ?? '');
-    setFileSize(result?.fileSize ?? 0);
-  };
-
   const handleSave = async () => {
-    if (!title.trim() || !category || !examName.trim() || !year.trim() || !fileUrl) {
-      Alert.alert('Missing details', 'Please fill title, category, exam name, year and upload a PDF.');
+    if (!name.trim()) {
+      Alert.alert('Missing name', 'Please enter a category name.');
       return;
     }
-    const yearNum = Number(year);
-    if (!Number.isFinite(yearNum) || yearNum < 1990 || yearNum > 2100) {
-      Alert.alert('Invalid year', 'Please enter a valid exam year.');
-      return;
-    }
-    if (accessType === 'paid' && (!price || Number(price) <= 0)) {
-      Alert.alert('Missing price', 'Please enter a regular price for this paid paper.');
-      return;
-    }
-
     setSaving(true);
     try {
-      const payload = {
-        title: title.trim(),
-        category,
-        categoryIcon,
-        examName: examName.trim(),
-        year: yearNum,
-        fileUrl,
-        fileSize,
-        accessType,
-        price: accessType === 'paid' ? Number(price) : 0,
-        coachingPrice: accessType === 'paid' && coachingPrice ? Number(coachingPrice) : 0,
-        isActive,
-      };
+      const payload = { name: name.trim(), iconImage, isActive };
       if (editing) {
-        await updateAdminPyq(token, editing.id, payload);
+        await updatePyqCategory(token, editing.id, payload);
       } else {
-        await createAdminPyq(token, payload);
+        await createPyqCategory(token, payload);
       }
       setModalVisible(false);
       load();
     } catch (err) {
-      Alert.alert('Error', err instanceof Error ? err.message : 'Failed to save PYQ paper');
+      Alert.alert('Error', err instanceof Error ? err.message : 'Failed to save category');
     } finally {
       setSaving(false);
     }
   };
 
-  const handleDelete = (id: string) => {
-    Alert.alert('Delete PYQ Paper', 'Are you sure you want to delete this paper?', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await deleteAdminPyq(token, id);
-            load();
-          } catch (err) {
-            Alert.alert('Error', err instanceof Error ? err.message : 'Failed to delete');
-          }
+  const handleDelete = (item: AdminPyqCategory) => {
+    Alert.alert(
+      'Delete Category',
+      `Delete "${item.name}"?${
+        item.paperCount > 0
+          ? ` This will also delete ${item.paperCount} paper${item.paperCount === 1 ? '' : 's'} inside it.`
+          : ''
+      }`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await deletePyqCategory(token, item.id);
+              load();
+            } catch (err) {
+              Alert.alert('Error', err instanceof Error ? err.message : 'Failed to delete');
+            }
+          },
         },
-      },
-    ]);
+      ]
+    );
   };
 
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
       <AdminHeader
         title="Previous Year Papers"
-        subtitle="Upload PYQ PDFs by category & exam"
+        subtitle="Manage PYQ categories & their papers"
         onBack={() => nav.pop()}
         right={
           <Pressable style={styles.addBtn} onPress={handleOpenAdd}>
@@ -199,34 +146,51 @@ export default function AdminPYQScreen({ token, nav }: Props) {
         <ActivityIndicator size="large" color={NAVY} style={{ marginTop: 40 }} />
       ) : (
         <FlatList
-          data={pyqs}
+          data={categories}
           keyExtractor={(item) => item.id}
           contentContainerStyle={styles.listContent}
           ListEmptyComponent={
-            <Text style={styles.emptyText}>No PYQ papers yet. Tap + to upload one.</Text>
+            <View style={styles.emptyWrap}>
+              <Ionicons name="albums-outline" size={34} color={MUTED} />
+              <Text style={styles.emptyText}>
+                No PYQ categories yet.{'\n'}Tap + to create your first one.
+              </Text>
+            </View>
           }
           renderItem={({ item }) => (
-            <Pressable style={styles.card} onPress={() => handleOpenEdit(item)}>
+            <Pressable
+              style={styles.card}
+              onPress={() =>
+                nav.push({ name: 'pyqPapers', category: item.name, categoryIcon: item.iconImage })
+              }
+            >
               <View style={styles.cardIconWrap}>
-                <Ionicons name="document-text" size={22} color={NAVY} />
+                {item.iconImage ? (
+                  <Image
+                    source={{ uri: resolveAssetUrl(item.iconImage) }}
+                    style={styles.cardIconImg}
+                    resizeMode="cover"
+                  />
+                ) : (
+                  <Ionicons name="document-text" size={22} color={NAVY} />
+                )}
               </View>
               <View style={styles.cardInfo}>
                 <Text style={styles.cardTitle} numberOfLines={1}>
-                  {item.title}
+                  {item.name}
                 </Text>
                 <Text style={styles.cardMeta} numberOfLines={1}>
-                  {item.examName} • {item.category} • {item.year}
+                  {item.paperCount} paper{item.paperCount === 1 ? '' : 's'}
                 </Text>
-                <View style={styles.cardTagRow}>
-                  <Text style={item.accessType === 'paid' ? styles.paidTag : styles.freeTag}>
-                    {item.accessType === 'paid' ? `₹${item.price} Paid` : 'Free'}
-                  </Text>
-                  {!item.isActive && <Text style={styles.inactiveTag}>Inactive</Text>}
-                </View>
+                {!item.isActive && <Text style={styles.inactiveTag}>Inactive</Text>}
               </View>
-              <Pressable onPress={() => handleDelete(item.id)} style={styles.iconBtn} hitSlop={8}>
+              <Pressable onPress={() => handleOpenEdit(item)} style={styles.iconBtn} hitSlop={8}>
+                <Ionicons name="create-outline" size={20} color={NAVY} />
+              </Pressable>
+              <Pressable onPress={() => handleDelete(item)} style={styles.iconBtn} hitSlop={8}>
                 <Ionicons name="trash-outline" size={20} color={ERROR} />
               </Pressable>
+              <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
             </Pressable>
           )}
         />
@@ -235,122 +199,31 @@ export default function AdminPYQScreen({ token, nav }: Props) {
       <Modal visible={modalVisible} animationType="slide" transparent>
         <View style={styles.modalOverlay}>
           <View style={styles.modalContainer}>
-            <Text style={styles.modalTitle}>{editing ? 'Edit PYQ Paper' : 'Upload PYQ Paper'}</Text>
+            <Text style={styles.modalTitle}>
+              {editing ? 'Edit PYQ Category' : 'New PYQ Category'}
+            </Text>
             <ScrollView style={{ width: '100%' }} keyboardShouldPersistTaps="handled">
-              <Text style={styles.inputLabel}>Title</Text>
+              <Text style={styles.inputLabel}>Category Name</Text>
               <FormInput
-                icon="document-text-outline"
-                placeholder="e.g. SSC CGL Tier-1 2023 Previous Year Paper"
-                value={title}
-                onChangeText={setTitle}
+                icon="albums-outline"
+                placeholder="e.g. SSC, Railway, Banking"
+                value={name}
+                onChangeText={setName}
               />
 
-              <Text style={styles.inputLabel}>Category</Text>
-              <View style={styles.pillRow}>
-                {categories.map((cat) => (
-                  <Pressable
-                    key={cat}
-                    style={[styles.pill, category === cat && styles.pillActive]}
-                    onPress={() => setCategory(cat)}
-                  >
-                    <Text style={[styles.pillText, category === cat && styles.pillTextActive]}>
-                      {cat}
-                    </Text>
-                  </Pressable>
-                ))}
-                {categories.length === 0 && (
-                  <Text style={styles.emptyPillText}>
-                    No categories yet. Add one from "Add Category" first.
-                  </Text>
-                )}
-              </View>
-
-              <Text style={styles.inputLabel}>Previous Paper Icon</Text>
+              <Text style={styles.inputLabel}>Category Icon</Text>
               <ImagePickerBox
                 token={token}
-                label="Upload Icon"
-                value={categoryIcon}
-                onChange={setCategoryIcon}
+                label="Upload Category Icon"
+                value={iconImage}
+                onChange={setIconImage}
                 aspectRatio={3 / 4}
               />
-
-              <Text style={styles.inputLabel}>Exam Name</Text>
-              <FormInput
-                icon="flag-outline"
-                placeholder="e.g. SSC CGL, IBPS PO"
-                value={examName}
-                onChangeText={setExamName}
-              />
-
-              <Text style={styles.inputLabel}>Year</Text>
-              <FormInput
-                icon="calendar-outline"
-                placeholder="e.g. 2023"
-                value={year}
-                onChangeText={setYear}
-                keyboardType="number-pad"
-              />
-
-              <Text style={styles.inputLabel}>PYQ PDF File</Text>
-              <PdfPickerBox
-                label="Tap to upload PYQ PDF"
-                fileUrl={fileUrl || null}
-                fileName={fileName}
-                fileSize={fileSize}
-                onUpload={(file) => uploadPyqPdf(token, file)}
-                onChange={handlePdfChange}
-              />
-
-              <Text style={[styles.inputLabel, { marginTop: 14 }]}>Access</Text>
-              <View style={styles.accessRow}>
-                <Pressable
-                  style={[styles.accessBtn, accessType === 'free' && styles.accessBtnActive]}
-                  onPress={() => setAccessType('free')}
-                >
-                  <Text
-                    style={[styles.accessBtnText, accessType === 'free' && styles.accessBtnTextActive]}
-                  >
-                    Free
-                  </Text>
-                </Pressable>
-                <Pressable
-                  style={[styles.accessBtn, accessType === 'paid' && styles.accessBtnActive]}
-                  onPress={() => setAccessType('paid')}
-                >
-                  <Text
-                    style={[styles.accessBtnText, accessType === 'paid' && styles.accessBtnTextActive]}
-                  >
-                    Paid
-                  </Text>
-                </Pressable>
-              </View>
-
-              {accessType === 'paid' && (
-                <>
-                  <Text style={styles.inputLabel}>Regular Price for Outsider Students (₹)</Text>
-                  <FormInput
-                    icon="pricetag-outline"
-                    placeholder="e.g. 49"
-                    value={price}
-                    onChangeText={setPrice}
-                    keyboardType="number-pad"
-                  />
-
-                  <Text style={styles.inputLabel}>Discounted Price for Coaching Students (₹)</Text>
-                  <FormInput
-                    icon="school-outline"
-                    placeholder="0 for free for coaching students"
-                    value={coachingPrice}
-                    onChangeText={setCoachingPrice}
-                    keyboardType="number-pad"
-                  />
-                </>
-              )}
 
               <View style={{ marginTop: 16 }}>
                 <ToggleRow
                   label="Active"
-                  description="Visible for use once display is wired up"
+                  description="Show this category to students"
                   value={isActive}
                   onChange={setIsActive}
                 />
@@ -358,12 +231,15 @@ export default function AdminPYQScreen({ token, nav }: Props) {
             </ScrollView>
 
             <View style={styles.modalActions}>
-              <Pressable style={[styles.btn, styles.cancelBtn]} onPress={() => setModalVisible(false)}>
+              <Pressable
+                style={[styles.btn, styles.cancelBtn]}
+                onPress={() => setModalVisible(false)}
+              >
                 <Text style={styles.cancelBtnText}>Cancel</Text>
               </Pressable>
               <View style={{ flex: 1 }}>
                 <PrimaryButton
-                  label={editing ? 'Save Changes' : 'Upload Paper'}
+                  label={editing ? 'Save Changes' : 'Create Category'}
                   onPress={handleSave}
                   loading={saving}
                 />
@@ -387,7 +263,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   listContent: { padding: 16 },
-  emptyText: { textAlign: 'center', color: MUTED, marginTop: 40 },
+  emptyWrap: { alignItems: 'center', marginTop: 50, gap: 12 },
+  emptyText: { textAlign: 'center', color: MUTED, fontSize: 13, lineHeight: 19 },
   card: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -398,21 +275,20 @@ const styles = StyleSheet.create({
     ...SOFT_SHADOW,
   },
   cardIconWrap: {
-    width: 44,
-    height: 44,
+    width: 48,
+    height: 56,
     borderRadius: 10,
     backgroundColor: '#EEF1F7',
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
+    overflow: 'hidden',
   },
-  cardInfo: { flex: 1, marginRight: 8 },
-  cardTitle: { fontSize: 14, fontWeight: '800', color: NAVY },
+  cardIconImg: { width: '100%', height: '100%' },
+  cardInfo: { flex: 1, marginRight: 4 },
+  cardTitle: { fontSize: 15, fontWeight: '800', color: NAVY },
   cardMeta: { fontSize: 12, color: MUTED, marginTop: 2 },
-  cardTagRow: { flexDirection: 'row', gap: 8, marginTop: 4 },
-  inactiveTag: { fontSize: 10.5, fontWeight: '700', color: ERROR },
-  freeTag: { fontSize: 10.5, fontWeight: '700', color: '#2E9E5B' },
-  paidTag: { fontSize: 10.5, fontWeight: '700', color: '#92400E' },
+  inactiveTag: { fontSize: 10.5, fontWeight: '700', color: ERROR, marginTop: 3 },
   iconBtn: { padding: 6 },
   modalOverlay: {
     flex: 1,
@@ -431,32 +307,6 @@ const styles = StyleSheet.create({
   },
   modalTitle: { fontSize: 17, fontWeight: '800', color: NAVY, marginBottom: 12 },
   inputLabel: { fontSize: 12, fontWeight: '700', color: NAVY, marginTop: 8, marginBottom: 6 },
-  pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 6 },
-  pill: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: '#D9D6CC',
-    backgroundColor: '#FFFFFF',
-  },
-  pillActive: { backgroundColor: NAVY, borderColor: NAVY },
-  pillText: { fontSize: 12.5, fontWeight: '600', color: MUTED },
-  pillTextActive: { color: '#FFFFFF' },
-  emptyPillText: { fontSize: 12, color: MUTED },
-  accessRow: { flexDirection: 'row', gap: 10, marginBottom: 6 },
-  accessBtn: {
-    flex: 1,
-    paddingVertical: 10,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#D9D6CC',
-    backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-  },
-  accessBtnActive: { backgroundColor: NAVY, borderColor: NAVY },
-  accessBtnText: { fontSize: 12.5, fontWeight: '700', color: MUTED },
-  accessBtnTextActive: { color: '#FFFFFF' },
   modalActions: {
     flexDirection: 'row',
     justifyContent: 'flex-end',

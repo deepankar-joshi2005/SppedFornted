@@ -34,6 +34,7 @@ import AdminBannersScreen from './AdminBannersScreen';
 import AdminTeacherInfoScreen from './AdminTeacherInfoScreen';
 import AdminSuccessStoriesScreen from './AdminSuccessStoriesScreen';
 import AdminPYQScreen from './AdminPYQScreen';
+import AdminPYQPapersScreen from './AdminPYQPapersScreen';
 import AdminEBooksScreen from './AdminEBooksScreen';
 import AdminSectionalScreen from './AdminSectionalScreen';
 import AdminSocialMediaScreen from './AdminSocialMediaScreen';
@@ -226,6 +227,14 @@ export default function AdminApp({ user, token, onLogout }: Props) {
         {current.name === 'teacherInfo' && <AdminTeacherInfoScreen token={token} nav={nav} />}
         {current.name === 'successStories' && <AdminSuccessStoriesScreen token={token} nav={nav} />}
         {current.name === 'pyq' && <AdminPYQScreen token={token} nav={nav} />}
+        {current.name === 'pyqPapers' && (
+          <AdminPYQPapersScreen
+            token={token}
+            category={current.category}
+            categoryIcon={current.categoryIcon}
+            nav={nav}
+          />
+        )}
         {current.name === 'ebooks' && <AdminEBooksScreen token={token} nav={nav} />}
         {current.name === 'socialMedia' && <AdminSocialMediaScreen token={token} nav={nav} />}
         {current.name === 'subscriptions' && <AdminSubscriptionsScreen token={token} nav={nav} />}

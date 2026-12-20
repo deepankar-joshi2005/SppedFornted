@@ -20,6 +20,7 @@ import {
 import Svg, { Circle } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import NotificationBell from '../components/NotificationBell';
+import SideDrawer from '../components/SideDrawer';
 import SubscriptionShutterAd, { ShutterVariant } from '../components/SubscriptionShutterAd';
 import { resolveAssetUrl } from '../config/api';
 import { Nav } from '../navigation/types';
@@ -142,12 +143,13 @@ const CATEGORY_ICONS: string[] = [
 // on a fresh JS launch (app closed & reopened) — exactly the desired cadence.
 let shutterShownThisLaunch = false;
 
-export default function HomeScreen({ user, token, nav }: Props) {
+export default function HomeScreen({ user, token, nav, onLogout }: Props) {
   const { t } = useLanguage();
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [headerHeight, setHeaderHeight] = useState(0);
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   // ── Panel state ──────────────────────────────────────────────────────────
   // panelAnim: 0 = closed, 1 = open
@@ -575,11 +577,16 @@ export default function HomeScreen({ user, token, nav }: Props) {
       >
         {/* Welcome Row */}
         <View style={styles.headerRow}>
-          <View>
-            <Text style={styles.welcomeText}>{t('welcome_back', 'Welcome back,')}</Text>
-            <Text style={styles.helloText}>
-              {t('hello', 'Hello,')} {firstName} 👋
-            </Text>
+          <View style={styles.headerLeft}>
+            <Pressable style={styles.menuBtn} onPress={() => setDrawerOpen(true)} hitSlop={8}>
+              <Ionicons name="menu" size={24} color={NAVY} />
+            </Pressable>
+            <View>
+              <Text style={styles.welcomeText}>{t('welcome_back', 'Welcome back,')}</Text>
+              <Text style={styles.helloText}>
+                {t('hello', 'Hello,')} {firstName} 👋
+              </Text>
+            </View>
           </View>
           <View style={styles.headerActions}>
             <NotificationBell token={token} onPress={() => nav.push({ name: 'notifications' })} />
@@ -1408,6 +1415,14 @@ export default function HomeScreen({ user, token, nav }: Props) {
         </View>
       )}
 
+      <SideDrawer
+        visible={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        user={user}
+        nav={nav}
+        onLogout={onLogout}
+      />
+
       <SubscriptionShutterAd
         visible={shutterVisible}
         variant={shutterVariant}
@@ -1482,6 +1497,23 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+  },
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    flexShrink: 1,
+  },
+  menuBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: GOLD_TINT,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...SOFT_SHADOW,
   },
   headerActions: {
     flexDirection: 'row',
