@@ -6,7 +6,6 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -16,6 +15,7 @@ import { Nav } from '../navigation/types';
 import { DownloadedEbookItem, getMyDownloadedEbooks } from '../services/ebook.service';
 import { DownloadedPyqItem, getMyDownloadedPyqs } from '../services/pyq.service';
 import { ERROR, MUTED, NAVY } from '../theme/colors';
+import { fg, themedStyles } from '../theme/theme';
 
 type Props = {
   token: string;
@@ -70,7 +70,7 @@ export default function MyDownloadsScreen({ token, nav }: Props) {
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       <View style={styles.headerRow}>
         <Pressable style={styles.iconBtn} onPress={nav.pop} hitSlop={8}>
-          <Ionicons name="chevron-back" size={22} color={NAVY} />
+          <Ionicons name="chevron-back" size={22} color={fg(NAVY)} />
         </Pressable>
         <Text style={styles.headerTitle}>My Downloads</Text>
         <View style={styles.iconBtn} />
@@ -79,12 +79,12 @@ export default function MyDownloadsScreen({ token, nav }: Props) {
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={NAVY} />
+          <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={fg(NAVY)} />
         }
       >
         {loading && !loaded && (
           <View style={styles.loadingBox}>
-            <ActivityIndicator color={NAVY} size="large" />
+            <ActivityIndicator color={fg(NAVY)} size="large" />
           </View>
         )}
 
@@ -96,7 +96,7 @@ export default function MyDownloadsScreen({ token, nav }: Props) {
 
         {isEmpty && (
           <View style={styles.emptyBox}>
-            <Ionicons name="download-outline" size={32} color={MUTED} />
+            <Ionicons name="download-outline" size={32} color={fg(MUTED)} />
             <Text style={styles.emptyText}>You haven't downloaded anything yet.</Text>
           </View>
         )}
@@ -114,7 +114,7 @@ export default function MyDownloadsScreen({ token, nav }: Props) {
                       resizeMode="contain"
                     />
                   ) : (
-                    <Ionicons name="book-outline" size={22} color={NAVY} />
+                    <Ionicons name="book-outline" size={22} color={fg(NAVY)} />
                   )}
                 </View>
 
@@ -127,7 +127,7 @@ export default function MyDownloadsScreen({ token, nav }: Props) {
                   </Text>
                 </View>
 
-                <Ionicons name="chevron-forward" size={18} color={MUTED} />
+                <Ionicons name="chevron-forward" size={18} color={fg(MUTED)} />
               </Pressable>
             ))}
           </>
@@ -146,7 +146,7 @@ export default function MyDownloadsScreen({ token, nav }: Props) {
                       resizeMode="contain"
                     />
                   ) : (
-                    <Ionicons name="document-text-outline" size={22} color={NAVY} />
+                    <Ionicons name="document-text-outline" size={22} color={fg(NAVY)} />
                   )}
                 </View>
 
@@ -159,7 +159,7 @@ export default function MyDownloadsScreen({ token, nav }: Props) {
                   </Text>
                 </View>
 
-                <Ionicons name="chevron-forward" size={18} color={MUTED} />
+                <Ionicons name="chevron-forward" size={18} color={fg(MUTED)} />
               </Pressable>
             ))}
           </>
@@ -169,7 +169,7 @@ export default function MyDownloadsScreen({ token, nav }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   root: { flex: 1, backgroundColor: '#F5F4EF' },
   headerRow: {
     flexDirection: 'row',

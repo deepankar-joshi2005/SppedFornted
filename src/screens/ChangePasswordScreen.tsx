@@ -1,12 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import FormInput from '../components/FormInput';
 import PrimaryButton from '../components/PrimaryButton';
 import { Nav } from '../navigation/types';
 import { changePassword } from '../services/auth.service';
 import { ERROR, MUTED, NAVY } from '../theme/colors';
+import { fg, themedStyles } from '../theme/theme';
 
 type Props = {
   token: string;
@@ -57,7 +58,7 @@ export default function ChangePasswordScreen({ token, nav }: Props) {
     <SafeAreaView style={styles.root} edges={['top']}>
       <View style={styles.headerRow}>
         <Pressable style={styles.iconBtn} onPress={nav.pop} hitSlop={8}>
-          <Ionicons name="chevron-back" size={22} color={NAVY} />
+          <Ionicons name="chevron-back" size={22} color={fg(NAVY)} />
         </Pressable>
         <Text style={styles.headerTitle}>Change Password</Text>
         <View style={styles.iconBtn} />
@@ -110,7 +111,7 @@ export default function ChangePasswordScreen({ token, nav }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   root: {
     flex: 1,
     backgroundColor: '#F5F4EF',

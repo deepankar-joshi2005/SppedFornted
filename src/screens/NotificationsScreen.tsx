@@ -6,7 +6,6 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -19,6 +18,7 @@ import {
   NotificationItem,
 } from '../services/notifications.service';
 import { ERROR, MUTED, NAVY } from '../theme/colors';
+import { fg, themedStyles } from '../theme/theme';
 
 type Props = {
   token: string;
@@ -189,7 +189,7 @@ export default function NotificationsScreen({ token, nav }: Props) {
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       <View style={styles.headerRow}>
         <Pressable style={styles.iconBtn} onPress={nav.pop} hitSlop={8}>
-          <Ionicons name="chevron-back" size={24} color="#101F42" />
+          <Ionicons name="chevron-back" size={24} color={fg('#101F42')} />
         </Pressable>
         <Text style={styles.headerTitle}>Notifications</Text>
         <Pressable style={styles.iconBtn} onPress={handleMarkAll} hitSlop={8} disabled={!unreadCount}>
@@ -202,12 +202,12 @@ export default function NotificationsScreen({ token, nav }: Props) {
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={NAVY} />
+          <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={fg(NAVY)} />
         }
       >
         {loading && !items && (
           <View style={styles.loadingBox}>
-            <ActivityIndicator color={NAVY} size="large" />
+            <ActivityIndicator color={fg(NAVY)} size="large" />
           </View>
         )}
 
@@ -219,7 +219,7 @@ export default function NotificationsScreen({ token, nav }: Props) {
 
         {items?.length === 0 && (
           <View style={styles.emptyBox}>
-            <Ionicons name="notifications-off-outline" size={36} color={MUTED} />
+            <Ionicons name="notifications-off-outline" size={36} color={fg(MUTED)} />
             <Text style={styles.emptyText}>No notifications yet.</Text>
           </View>
         )}
@@ -248,7 +248,7 @@ export default function NotificationsScreen({ token, nav }: Props) {
                       </Text>
                       <Text style={styles.glowDot}>🟡</Text>
                     </View>
-                    <Ionicons name="chevron-forward" size={18} color="#1E293B" style={styles.chevron} />
+                    <Ionicons name="chevron-forward" size={18} color={fg('#1E293B')} style={styles.chevron} />
                   </View>
 
                   <Text style={styles.cardMessage}>{item.message}</Text>
@@ -269,7 +269,7 @@ export default function NotificationsScreen({ token, nav }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   root: {
     flex: 1,
     backgroundColor: '#EEF2F6',

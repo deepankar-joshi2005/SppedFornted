@@ -11,7 +11,6 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -35,6 +34,7 @@ import {
   TranslatedQuestionResult,
 } from '../services/translate.service';
 import { ERROR, GOLD, MUTED, NAVY } from '../theme/colors';
+import { bd, bg, fg, themedStyles } from '../theme/theme';
 
 type Props = {
   token: string;
@@ -478,7 +478,7 @@ export default function TestTakingScreen({ token, testId, initialLanguage, nav }
       <>
         <View style={styles.sectionCountsRow}>
           <View style={styles.sectionCountItem}>
-            <View style={[styles.sectionCountDot, { backgroundColor: STATUS_COLORS.attempted }]} />
+            <View style={[styles.sectionCountDot, { backgroundColor: bg(STATUS_COLORS.attempted) }]} />
             <Text style={styles.sectionCountText}>{counts.attempted}</Text>
           </View>
           <View style={styles.sectionCountItem}>
@@ -486,11 +486,11 @@ export default function TestTakingScreen({ token, testId, initialLanguage, nav }
             <Text style={styles.sectionCountText}>{counts.notVisited}</Text>
           </View>
           <View style={styles.sectionCountItem}>
-            <View style={[styles.sectionCountDot, { backgroundColor: STATUS_COLORS.notAnswered }]} />
+            <View style={[styles.sectionCountDot, { backgroundColor: bg(STATUS_COLORS.notAnswered) }]} />
             <Text style={styles.sectionCountText}>{counts.notAnswered}</Text>
           </View>
           <View style={styles.sectionCountItem}>
-            <View style={[styles.sectionCountDot, { backgroundColor: STATUS_COLORS.marked }]} />
+            <View style={[styles.sectionCountDot, { backgroundColor: bg(STATUS_COLORS.marked) }]} />
             <Text style={styles.sectionCountText}>{counts.marked}</Text>
           </View>
         </View>
@@ -501,13 +501,13 @@ export default function TestTakingScreen({ token, testId, initialLanguage, nav }
               const globalIdx = section.startNo - 1 + localIdx;
               const status = getStatus(q);
               const isCurrent = globalIdx === index;
-              const bg = STATUS_COLORS[status];
+              const statusColor = STATUS_COLORS[status];
               return (
                 <Pressable
                   key={q.id}
                   style={[
                     styles.paletteCell,
-                    { backgroundColor: bg, borderColor: status === 'notVisited' ? '#CBD5E1' : bg },
+                    { backgroundColor: bg(statusColor), borderColor: bd(status === 'notVisited' ? '#CBD5E1' : statusColor) },
                     isCurrent && styles.paletteCellCurrent,
                   ]}
                   onPress={() => {
@@ -528,7 +528,7 @@ export default function TestTakingScreen({ token, testId, initialLanguage, nav }
               const globalIdx = section.startNo - 1 + localIdx;
               const status = getStatus(q);
               const isCurrent = globalIdx === index;
-              const bg = STATUS_COLORS[status];
+              const statusColor = STATUS_COLORS[status];
               return (
                 <Pressable
                   key={q.id}
@@ -541,7 +541,7 @@ export default function TestTakingScreen({ token, testId, initialLanguage, nav }
                   <View
                     style={[
                       styles.paletteListDot,
-                      { backgroundColor: bg, borderColor: status === 'notVisited' ? '#CBD5E1' : bg },
+                      { backgroundColor: bg(statusColor), borderColor: bd(status === 'notVisited' ? '#CBD5E1' : statusColor) },
                     ]}
                   >
                     <Text style={[styles.paletteListDotText, status === 'notVisited' && styles.paletteCellTextDark]}>
@@ -565,7 +565,7 @@ export default function TestTakingScreen({ token, testId, initialLanguage, nav }
     return (
       <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
         <View style={styles.loadingBox}>
-          <ActivityIndicator color={NAVY} size="large" />
+          <ActivityIndicator color={fg(NAVY)} size="large" />
         </View>
       </SafeAreaView>
     );
@@ -607,10 +607,10 @@ export default function TestTakingScreen({ token, testId, initialLanguage, nav }
         </Text>
         <View style={styles.topBarRightGroup}>
           <Pressable style={styles.pauseBtn} onPress={handlePause} hitSlop={8}>
-            <Ionicons name="pause" size={18} color={NAVY} />
+            <Ionicons name="pause" size={18} color={fg(NAVY)} />
           </Pressable>
           <Pressable style={styles.paletteBtn} onPress={openPalette} hitSlop={8}>
-            <Ionicons name="grid-outline" size={20} color={NAVY} />
+            <Ionicons name="grid-outline" size={20} color={fg(NAVY)} />
           </Pressable>
         </View>
       </View>
@@ -624,7 +624,7 @@ export default function TestTakingScreen({ token, testId, initialLanguage, nav }
       {!!sectionNotice && (
         <Pressable style={styles.sectionNoticeBanner} onPress={() => setSectionNotice('')}>
           <Text style={styles.sectionNoticeText}>{sectionNotice}</Text>
-          <Ionicons name="close" size={14} color={NAVY} />
+          <Ionicons name="close" size={14} color={fg(NAVY)} />
         </Pressable>
       )}
 
@@ -649,10 +649,10 @@ export default function TestTakingScreen({ token, testId, initialLanguage, nav }
                   {section.name}
                 </Text>
                 {divideByTime && isSubmitted && (
-                  <Ionicons name="checkmark-circle" size={12} color="#22C55E" style={styles.subjectTabIcon} />
+                  <Ionicons name="checkmark-circle" size={12} color={fg('#22C55E')} style={styles.subjectTabIcon} />
                 )}
                 {divideByTime && !isActive && !isSubmitted && (
-                  <Ionicons name="lock-closed-outline" size={11} color={MUTED} style={styles.subjectTabIcon} />
+                  <Ionicons name="lock-closed-outline" size={11} color={fg(MUTED)} style={styles.subjectTabIcon} />
                 )}
               </>
             );
@@ -717,7 +717,7 @@ export default function TestTakingScreen({ token, testId, initialLanguage, nav }
               </Pressable>
             </View>
             {isTranslating && (
-              <ActivityIndicator size="small" color={NAVY} style={{ marginLeft: 6, marginRight: 2 }} />
+              <ActivityIndicator size="small" color={fg(NAVY)} style={{ marginLeft: 6, marginRight: 2 }} />
             )}
             <Text style={styles.questionCounter}>
               Q. {index + 1} of {totalQuestions}
@@ -778,7 +778,7 @@ export default function TestTakingScreen({ token, testId, initialLanguage, nav }
           <Ionicons
             name="close-circle-outline"
             size={15}
-            color={currentAnswer.selectedOption === null ? '#C7C4BA' : ERROR}
+            color={fg(currentAnswer.selectedOption === null ? '#C7C4BA' : ERROR)}
           />
           <Text
             style={[
@@ -856,7 +856,7 @@ export default function TestTakingScreen({ token, testId, initialLanguage, nav }
             <SafeAreaView style={styles.paletteSheet} edges={['top', 'bottom']}>
             <View style={styles.paletteHeaderRow}>
               <Pressable onPress={closePalette} hitSlop={8}>
-                <Ionicons name="arrow-back" size={22} color="#1E293B" />
+                <Ionicons name="arrow-back" size={22} color={fg('#1E293B')} />
               </Pressable>
               <Text style={styles.paletteTitle} numberOfLines={1}>
                 {session.test.title}
@@ -867,7 +867,7 @@ export default function TestTakingScreen({ token, testId, initialLanguage, nav }
               <View style={styles.legendGrid}>
                 <View style={styles.legendGridRow}>
                   <View style={styles.legendGridItem}>
-                    <View style={[styles.legendDot, { backgroundColor: STATUS_COLORS.attempted }]} />
+                    <View style={[styles.legendDot, { backgroundColor: bg(STATUS_COLORS.attempted) }]} />
                     <Text style={styles.legendGridText}>Attempted</Text>
                   </View>
                   <View style={styles.legendGridItem}>
@@ -877,11 +877,11 @@ export default function TestTakingScreen({ token, testId, initialLanguage, nav }
                 </View>
                 <View style={styles.legendGridRow}>
                   <View style={styles.legendGridItem}>
-                    <View style={[styles.legendDot, { backgroundColor: STATUS_COLORS.notAnswered }]} />
+                    <View style={[styles.legendDot, { backgroundColor: bg(STATUS_COLORS.notAnswered) }]} />
                     <Text style={styles.legendGridText}>Not Attempted</Text>
                   </View>
                   <View style={styles.legendGridItem}>
-                    <View style={[styles.legendDot, { backgroundColor: STATUS_COLORS.marked }]} />
+                    <View style={[styles.legendDot, { backgroundColor: bg(STATUS_COLORS.marked) }]} />
                     <Text style={styles.legendGridText}>Marked for Review</Text>
                   </View>
                 </View>
@@ -951,7 +951,7 @@ export default function TestTakingScreen({ token, testId, initialLanguage, nav }
                             <Ionicons
                               name={s.status === 'submitted' ? 'checkmark-circle' : 'lock-closed-outline'}
                               size={16}
-                              color={s.status === 'submitted' ? '#22C55E' : MUTED}
+                              color={fg(s.status === 'submitted' ? '#22C55E' : MUTED)}
                             />
                             <Text style={styles.otherSectionText}>{s.name}</Text>
                             <Text style={styles.otherSectionStatus}>
@@ -1012,7 +1012,7 @@ export default function TestTakingScreen({ token, testId, initialLanguage, nav }
               contentContainerStyle={styles.confirmScrollContent}
             >
               <View style={styles.warnIconWrap}>
-                <Ionicons name="alert-circle-outline" size={30} color={NAVY} />
+                <Ionicons name="alert-circle-outline" size={30} color={fg(NAVY)} />
               </View>
               <Text style={styles.confirmTitle}>{hasRealSections ? 'Submit All Sections?' : 'Submit Test?'}</Text>
               <Text style={styles.confirmSubtitle}>Are you sure you want to end and submit the test?</Text>
@@ -1020,21 +1020,21 @@ export default function TestTakingScreen({ token, testId, initialLanguage, nav }
               <View style={styles.confirmStatsBox}>
                 <View style={styles.confirmStatRow}>
                   <Text style={styles.confirmStatLabel}>Answered</Text>
-                  <Text style={[styles.confirmStatValue, { color: '#2E9E5B' }]}>
+                  <Text style={[styles.confirmStatValue, { color: fg('#2E9E5B') }]}>
                     {answeredCount} Questions
                   </Text>
                 </View>
                 <View style={styles.confirmStatDivider} />
                 <View style={styles.confirmStatRow}>
                   <Text style={styles.confirmStatLabel}>Unanswered</Text>
-                  <Text style={[styles.confirmStatValue, { color: GOLD }]}>
+                  <Text style={[styles.confirmStatValue, { color: fg(GOLD) }]}>
                     {totalQuestions - answeredCount} Questions
                   </Text>
                 </View>
                 <View style={styles.confirmStatDivider} />
                 <View style={styles.confirmStatRow}>
                   <Text style={styles.confirmStatLabel}>Marked for Review</Text>
-                  <Text style={[styles.confirmStatValue, { color: NAVY }]}>
+                  <Text style={[styles.confirmStatValue, { color: fg(NAVY) }]}>
                     {markedCount} Questions
                   </Text>
                 </View>
@@ -1088,7 +1088,7 @@ export default function TestTakingScreen({ token, testId, initialLanguage, nav }
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   root: {
     flex: 1,
     backgroundColor: '#F5F4EF',
@@ -1836,4 +1836,8 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     fontSize: 14,
   },
+}, {
+  // Figures are often transparent PNGs with black ink — keep them on white paper.
+  questionImage: { backgroundColor: '#FFFFFF' },
+  optionImage: { backgroundColor: '#FFFFFF' },
 });

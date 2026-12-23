@@ -6,7 +6,6 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -15,6 +14,7 @@ import { resolveAssetUrl } from '../config/api';
 import { Nav } from '../navigation/types';
 import { DashboardCategory, getDashboard } from '../services/dashboard.service';
 import { ERROR, MUTED, NAVY } from '../theme/colors';
+import { fg, themedStyles } from '../theme/theme';
 
 type Props = {
   token: string;
@@ -51,7 +51,7 @@ export default function CategoriesScreen({ token, nav }: Props) {
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       <View style={styles.headerRow}>
         <Pressable style={styles.iconBtn} onPress={nav.pop} hitSlop={8}>
-          <Ionicons name="chevron-back" size={22} color={NAVY} />
+          <Ionicons name="chevron-back" size={22} color={fg(NAVY)} />
         </Pressable>
         <Text style={styles.headerTitle}>All Categories</Text>
         <View style={styles.iconBtn} />
@@ -60,12 +60,12 @@ export default function CategoriesScreen({ token, nav }: Props) {
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={NAVY} />
+          <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={fg(NAVY)} />
         }
       >
         {loading && !categories && (
           <View style={styles.loadingBox}>
-            <ActivityIndicator color={NAVY} size="large" />
+            <ActivityIndicator color={fg(NAVY)} size="large" />
           </View>
         )}
 
@@ -77,7 +77,7 @@ export default function CategoriesScreen({ token, nav }: Props) {
 
         {categories?.length === 0 && (
           <View style={styles.emptyBox}>
-            <Ionicons name="grid-outline" size={30} color={MUTED} />
+            <Ionicons name="grid-outline" size={30} color={fg(MUTED)} />
             <Text style={styles.emptyText}>No categories available yet.</Text>
           </View>
         )}
@@ -103,7 +103,7 @@ export default function CategoriesScreen({ token, nav }: Props) {
                     resizeMode="cover"
                   />
                 ) : (
-                  <Ionicons name="school-outline" size={24} color={NAVY} />
+                  <Ionicons name="school-outline" size={24} color={fg(NAVY)} />
                 )}
               </View>
               <Text style={styles.cardLabel} numberOfLines={2}>
@@ -117,7 +117,7 @@ export default function CategoriesScreen({ token, nav }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   root: { flex: 1, backgroundColor: '#F5F4EF' },
   headerRow: {
     flexDirection: 'row',

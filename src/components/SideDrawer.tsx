@@ -9,7 +9,6 @@ import {
   Modal,
   Pressable,
   ScrollView,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -18,9 +17,10 @@ import { resolveAssetUrl } from '../config/api';
 import { Nav, Route, TabKey } from '../navigation/types';
 import { AuthUser } from '../services/auth.service';
 import { CREAM, ERROR, GOLD, GOLD_LIGHT, GOLD_TINT, MUTED, NAVY } from '../theme/colors';
+import { bg, fg, themedStyles } from '../theme/theme';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;
-const DRAWER_WIDTH = Math.min(332, SCREEN_WIDTH * 0.85);
+const DRAWER_WIDTH = Math.min(296, SCREEN_WIDTH * 0.76);
 
 type Props = {
   visible: boolean;
@@ -144,7 +144,7 @@ export default function SideDrawer({ visible, onClose, user, nav, onLogout }: Pr
           <SafeAreaView style={styles.fill} edges={['top', 'bottom']}>
             {/* Header */}
             <LinearGradient
-              colors={[GOLD_LIGHT, GOLD]}
+              colors={bg([GOLD_LIGHT, GOLD])}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={styles.header}
@@ -189,18 +189,18 @@ export default function SideDrawer({ visible, onClose, user, nav, onLogout }: Pr
                       style={({ pressed }) => [styles.item, pressed && styles.itemPressed]}
                       onPress={() => go(item.action)}
                     >
-                      <View style={[styles.itemIcon, { backgroundColor: item.bg }]}>
-                        <Ionicons name={item.icon} size={18} color={item.color} />
+                      <View style={[styles.itemIcon, { backgroundColor: bg(item.bg) }]}>
+                        <Ionicons name={item.icon} size={18} color={fg(item.color)} />
                       </View>
                       <Text style={styles.itemLabel}>{item.label}</Text>
-                      <Ionicons name="chevron-forward" size={16} color="#C3BCA9" />
+                      <Ionicons name="chevron-forward" size={16} color={fg('#C3BCA9')} />
                     </Pressable>
                   ))}
                 </View>
               ))}
 
               <Pressable style={styles.logoutBtn} onPress={handleLogout}>
-                <Ionicons name="log-out-outline" size={18} color={ERROR} />
+                <Ionicons name="log-out-outline" size={18} color={fg(ERROR)} />
                 <Text style={styles.logoutText}>Logout</Text>
               </Pressable>
 
@@ -213,7 +213,7 @@ export default function SideDrawer({ visible, onClose, user, nav, onLogout }: Pr
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   fill: { flex: 1 },
   overlay: {
     position: 'absolute',
@@ -332,4 +332,7 @@ const styles = StyleSheet.create({
     color: '#C3BCA9',
     marginTop: 16,
   },
+}, {
+  // The gold header stays bright, so its white pill keeps navy text.
+  profileBtnText: { color: NAVY },
 });

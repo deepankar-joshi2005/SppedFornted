@@ -1,10 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GOLD_TINT, MUTED, NAVY } from '../theme/colors';
 
 import { useLanguage } from '../context/LanguageContext';
 import { TabKey } from '../navigation/types';
+import { fg, themedStyles } from '../theme/theme';
 
 type Props = {
   active: TabKey;
@@ -35,7 +36,7 @@ export default function BottomTabBar({ active, onChange }: Props) {
               <Ionicons
                 name={isActive ? (tab.icon.replace('-outline', '') as typeof tab.icon) : tab.icon}
                 size={17}
-                color={isActive ? NAVY : MUTED}
+                color={fg(isActive ? NAVY : MUTED)}
               />
             </View>
             <Text style={[styles.label, isActive && styles.labelActive]} numberOfLines={1}>
@@ -48,7 +49,7 @@ export default function BottomTabBar({ active, onChange }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   root: {
     flexDirection: 'row',
     backgroundColor: '#FFFFFF',
@@ -84,4 +85,6 @@ const styles = StyleSheet.create({
     color: NAVY,
     fontWeight: '700',
   },
+}, {
+  root: { backgroundColor: '#151F32' },
 });

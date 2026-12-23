@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, Pressable, Text, View } from 'react-native';
 import AuthLayout from '../components/AuthLayout';
 import FormInput from '../components/FormInput';
 import OtpInput from '../components/OtpInput';
@@ -17,6 +17,7 @@ import { updateProfileImage } from '../services/profile.service';
 import { uploadImage } from '../services/upload.service';
 import { GOLD, MUTED, NAVY } from '../theme/colors';
 import { isValidEmail, isValidMobile, isStrongPassword, PASSWORD_HINT } from '../utils/validation';
+import { fg, themedStyles } from '../theme/theme';
 
 type Props = {
   onBack: () => void;
@@ -244,7 +245,7 @@ export default function SignUpScreen({ onBack, onSignUpSuccess, onGoToLogin }: P
 
       {!!successMsg && (
         <View style={styles.successBox}>
-          <Ionicons name="checkmark-circle-outline" size={18} color="#065F46" style={{ marginRight: 6 }} />
+          <Ionicons name="checkmark-circle-outline" size={18} color={fg('#065F46')} style={{ marginRight: 6 }} />
           <Text style={styles.successText}>{successMsg}</Text>
         </View>
       )}
@@ -308,11 +309,11 @@ export default function SignUpScreen({ onBack, onSignUpSuccess, onGoToLogin }: P
           <View style={styles.photoRow}>
             <Pressable style={styles.photoCircle} onPress={pickPhoto} disabled={loading}>
               {loading && photoUri ? (
-                <ActivityIndicator color={NAVY} />
+                <ActivityIndicator color={fg(NAVY)} />
               ) : photoUri ? (
                 <Image source={{ uri: photoUri }} style={styles.photoImage} />
               ) : (
-                <Ionicons name="camera-outline" size={30} color={MUTED} />
+                <Ionicons name="camera-outline" size={30} color={fg(MUTED)} />
               )}
             </Pressable>
             <Text style={styles.photoHint}>Profile Photo (optional)</Text>
@@ -395,7 +396,7 @@ export default function SignUpScreen({ onBack, onSignUpSuccess, onGoToLogin }: P
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   photoRow: {
     alignItems: 'center',
     marginBottom: 18,

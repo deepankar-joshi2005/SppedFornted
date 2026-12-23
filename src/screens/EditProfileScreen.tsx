@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import FormInput from '../components/FormInput';
 import PhotoPickerCircle from '../components/PhotoPickerCircle';
@@ -9,6 +9,7 @@ import { Nav } from '../navigation/types';
 import { getProfile, updateProfile, updateProfileImage } from '../services/profile.service';
 import { ERROR, MUTED, NAVY } from '../theme/colors';
 import { isValidEmail, isValidMobile } from '../utils/validation';
+import { fg, themedStyles } from '../theme/theme';
 
 type Props = {
   token: string;
@@ -89,7 +90,7 @@ export default function EditProfileScreen({ token, nav }: Props) {
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       <View style={styles.headerRow}>
         <Pressable style={styles.iconBtn} onPress={nav.pop} hitSlop={8}>
-          <Ionicons name="chevron-back" size={22} color={NAVY} />
+          <Ionicons name="chevron-back" size={22} color={fg(NAVY)} />
         </Pressable>
         <Text style={styles.headerTitle}>Edit Profile</Text>
         <View style={styles.iconBtn} />
@@ -97,7 +98,7 @@ export default function EditProfileScreen({ token, nav }: Props) {
 
       {loading ? (
         <View style={styles.loadingBox}>
-          <ActivityIndicator color={NAVY} size="large" />
+          <ActivityIndicator color={fg(NAVY)} size="large" />
         </View>
       ) : (
         <ScrollView contentContainerStyle={styles.scrollContent}>
@@ -159,7 +160,7 @@ export default function EditProfileScreen({ token, nav }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   root: {
     flex: 1,
     backgroundColor: '#F5F4EF',

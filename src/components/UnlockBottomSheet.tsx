@@ -22,6 +22,7 @@ import Svg, {
   Rect,
   Stop,
 } from 'react-native-svg';
+import { bg, fg, themedStyles } from '../theme/theme';
 
 export interface UnlockBottomSheetProps {
   visible: boolean;
@@ -249,7 +250,7 @@ export default function UnlockBottomSheet({
           <View style={styles.featuresContainer}>
             {featureList.map((item, index) => (
               <View key={index} style={styles.featureRow}>
-                <Ionicons name="checkmark-circle" size={19} color="#22C55E" />
+                <Ionicons name="checkmark-circle" size={19} color={fg('#22C55E')} />
                 <Text style={styles.featureText}>{item}</Text>
               </View>
             ))}
@@ -294,7 +295,7 @@ export default function UnlockBottomSheet({
               <TextInput
                 style={styles.couponInput}
                 placeholder="ENTER COUPON CODE"
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor={fg('#94A3B8')}
                 value={couponCode}
                 onChangeText={(text) => {
                   setCouponCode(text);
@@ -321,7 +322,7 @@ export default function UnlockBottomSheet({
             disabled={loading}
           >
             <LinearGradient
-              colors={['#072A54', '#0E447E', '#185B9E', '#EAA510']}
+              colors={bg(['#072A54', '#0E447E', '#185B9E', '#EAA510'])}
               locations={[0, 0.45, 0.72, 1]}
               start={{ x: 0, y: 0.5 }}
               end={{ x: 1, y: 0.5 }}
@@ -342,7 +343,7 @@ export default function UnlockBottomSheet({
 
           {/* Security Footer Notice */}
           <View style={styles.footerRow}>
-            <Ionicons name="lock-closed-outline" size={13} color="#475569" />
+            <Ionicons name="lock-closed-outline" size={13} color={fg('#475569')} />
             <Text style={styles.footerText}>
               100% Secure Checkout | UPI, GPay, Cards
             </Text>
@@ -353,7 +354,7 @@ export default function UnlockBottomSheet({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.55)',

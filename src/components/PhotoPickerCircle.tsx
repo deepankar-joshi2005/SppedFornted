@@ -1,10 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Image, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, Pressable, View } from 'react-native';
 import { resolveAssetUrl } from '../config/api';
 import { uploadImage } from '../services/upload.service';
 import { MUTED, NAVY } from '../theme/colors';
+import { fg, themedStyles } from '../theme/theme';
 
 type Props = {
   token: string;
@@ -53,11 +54,11 @@ export default function PhotoPickerCircle({ token, value, onChange, size = 84 }:
       disabled={uploading}
     >
       {uploading ? (
-        <ActivityIndicator color={NAVY} />
+        <ActivityIndicator color={fg(NAVY)} />
       ) : value ? (
         <Image source={{ uri: resolveAssetUrl(value) }} style={styles.image} />
       ) : (
-        <Ionicons name="camera-outline" size={size * 0.36} color={MUTED} />
+        <Ionicons name="camera-outline" size={size * 0.36} color={fg(MUTED)} />
       )}
       <View style={styles.editBadge}>
         <Ionicons name="pencil" size={12} color="#FFFFFF" />
@@ -66,7 +67,7 @@ export default function PhotoPickerCircle({ token, value, onChange, size = 84 }:
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   circle: {
     backgroundColor: '#EEF1F7',
     alignItems: 'center',

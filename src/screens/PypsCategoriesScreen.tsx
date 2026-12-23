@@ -7,7 +7,6 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -17,6 +16,7 @@ import { Nav } from '../navigation/types';
 import { getPyqs, PyqItem } from '../services/pyq.service';
 import { getStreakDays } from '../services/dashboard.service';
 import { ERROR, MUTED, NAVY } from '../theme/colors';
+import { fg, themedStyles } from '../theme/theme';
 
 type Props = {
   token: string;
@@ -87,11 +87,11 @@ export default function PypsCategoriesScreen({ token, nav }: Props) {
       {/* Header */}
       <View style={styles.headerRow}>
         <Pressable style={styles.iconBtn} onPress={nav.pop} hitSlop={8}>
-          <Ionicons name="chevron-back" size={22} color="#1E1E1E" />
+          <Ionicons name="chevron-back" size={22} color={fg('#1E1E1E')} />
         </Pressable>
 
         <View style={styles.headerLogoWrap}>
-          <Ionicons name="document-text" size={18} color="#FDE68A" />
+          <Ionicons name="document-text" size={18} color={fg('#FDE68A')} />
         </View>
 
         <Text style={styles.headerTitle}>Previous Year Papers</Text>
@@ -102,7 +102,7 @@ export default function PypsCategoriesScreen({ token, nav }: Props) {
         style={styles.mainScroll}
         contentContainerStyle={styles.scrollContent}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={NAVY} />
+          <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={fg(NAVY)} />
         }
       >
         {/* Top Stats Banner Card */}
@@ -141,14 +141,14 @@ export default function PypsCategoriesScreen({ token, nav }: Props) {
             onPress={() => setHowItWorksVisible(true)}
             hitSlop={8}
           >
-            <Ionicons name="information-circle-outline" size={16} color="#64748B" />
+            <Ionicons name="information-circle-outline" size={16} color={fg('#64748B')} />
             <Text style={styles.howItWorksText}>How it works</Text>
           </Pressable>
         </View>
 
         {loading && !papers && (
           <View style={styles.loadingBox}>
-            <ActivityIndicator color={NAVY} size="large" />
+            <ActivityIndicator color={fg(NAVY)} size="large" />
           </View>
         )}
 
@@ -160,7 +160,7 @@ export default function PypsCategoriesScreen({ token, nav }: Props) {
 
         {papers && categories.length === 0 && (
           <View style={styles.emptyBox}>
-            <Ionicons name="document-text-outline" size={30} color={MUTED} />
+            <Ionicons name="document-text-outline" size={30} color={fg(MUTED)} />
             <Text style={styles.emptyText}>No papers available yet.</Text>
           </View>
         )}
@@ -182,7 +182,7 @@ export default function PypsCategoriesScreen({ token, nav }: Props) {
                 />
               ) : (
                 <View style={styles.bookCoverPlaceholder}>
-                  <Ionicons name="school-outline" size={28} color={NAVY} />
+                  <Ionicons name="school-outline" size={28} color={fg(NAVY)} />
                 </View>
               )}
             </View>
@@ -200,7 +200,7 @@ export default function PypsCategoriesScreen({ token, nav }: Props) {
               <View style={styles.cardBottomRow}>
                 <View style={[styles.actionPill, styles.actionPillOpen]}>
                   <Text style={styles.actionPillTextOpen}>Explore</Text>
-                  <Ionicons name="chevron-forward" size={12} color="#1E1E1E" />
+                  <Ionicons name="chevron-forward" size={12} color={fg('#1E1E1E')} />
                 </View>
               </View>
             </View>
@@ -215,7 +215,7 @@ export default function PypsCategoriesScreen({ token, nav }: Props) {
             <View style={styles.infoModalHeader}>
               <Text style={styles.infoModalTitle}>About PYQ Papers</Text>
               <Pressable onPress={() => setHowItWorksVisible(false)} hitSlop={8}>
-                <Ionicons name="close" size={22} color="#1E1E1E" />
+                <Ionicons name="close" size={22} color={fg('#1E1E1E')} />
               </Pressable>
             </View>
 
@@ -249,7 +249,7 @@ export default function PypsCategoriesScreen({ token, nav }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   root: {
     flex: 1,
     backgroundColor: '#FAF6F0',

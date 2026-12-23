@@ -7,7 +7,6 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -19,6 +18,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { getTestSeriesSummary, TestSeriesSummary } from '../services/tests.service';
 import { getStreakDays } from '../services/dashboard.service';
 import { ERROR, GOLD, MUTED, NAVY } from '../theme/colors';
+import { fg, themedStyles } from '../theme/theme';
 
 type Props = {
   token: string;
@@ -69,7 +69,7 @@ export default function TestsScreen({ token, nav }: Props) {
       <View style={styles.headerRow}>
         <View style={styles.headerTitleWrap}>
           <View style={styles.headerLogoWrap}>
-            <Ionicons name="sparkles" size={16} color="#FDE68A" />
+            <Ionicons name="sparkles" size={16} color={fg('#FDE68A')} />
           </View>
           <Text style={styles.headerTitle}>Category</Text>
         </View>
@@ -86,7 +86,7 @@ export default function TestsScreen({ token, nav }: Props) {
         style={styles.mainScroll}
         contentContainerStyle={styles.scrollContent}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={NAVY} />
+          <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={fg(NAVY)} />
         }
       >
         {/* Top Stats Banner Card */}
@@ -125,14 +125,14 @@ export default function TestsScreen({ token, nav }: Props) {
             onPress={() => setHowItWorksVisible(true)}
             hitSlop={8}
           >
-            <Ionicons name="information-circle-outline" size={16} color="#64748B" />
+            <Ionicons name="information-circle-outline" size={16} color={fg('#64748B')} />
             <Text style={styles.howItWorksText}>How it works</Text>
           </Pressable>
         </View>
 
         {loading && !series && (
           <View style={styles.loadingBox}>
-            <ActivityIndicator color={NAVY} size="large" />
+            <ActivityIndicator color={fg(NAVY)} size="large" />
           </View>
         )}
 
@@ -162,7 +162,7 @@ export default function TestsScreen({ token, nav }: Props) {
                     resizeMode="contain"
                   />
                 ) : (
-                  <Ionicons name="school" size={24} color={NAVY} />
+                  <Ionicons name="school" size={24} color={fg(NAVY)} />
                 )}
               </View>
 
@@ -192,7 +192,7 @@ export default function TestsScreen({ token, nav }: Props) {
               <View style={styles.cardRightAction}>
                 <View style={[styles.actionPill, styles.actionPillOpen]}>
                   <Text style={styles.actionPillTextOpen}>Open</Text>
-                  <Ionicons name="chevron-down" size={14} color="#1E1E1E" />
+                  <Ionicons name="chevron-down" size={14} color={fg('#1E1E1E')} />
                 </View>
               </View>
             </View>
@@ -207,7 +207,7 @@ export default function TestsScreen({ token, nav }: Props) {
             <View style={styles.infoModalHeader}>
               <Text style={styles.infoModalTitle}>About Categories</Text>
               <Pressable onPress={() => setHowItWorksVisible(false)} hitSlop={8}>
-                <Ionicons name="close" size={22} color="#1E1E1E" />
+                <Ionicons name="close" size={22} color={fg('#1E1E1E')} />
               </Pressable>
             </View>
 
@@ -241,7 +241,7 @@ export default function TestsScreen({ token, nav }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   root: {
     flex: 1,
     backgroundColor: '#FAF6F0',

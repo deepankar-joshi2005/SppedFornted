@@ -1,11 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import NotificationBell from '../components/NotificationBell';
 import { Nav } from '../navigation/types';
 import { getLeaderboard, LeaderboardEntry, LeaderboardResponse } from '../services/leaderboard.service';
 import { CARD_SHADOW, ERROR, GOLD, MUTED, NAVY, SOFT_SHADOW } from '../theme/colors';
+import { bg, fg, themedStyles } from '../theme/theme';
 
 type Props = {
   token: string;
@@ -41,7 +42,7 @@ export default function LeaderboardScreen({ token, testId, nav }: Props) {
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       <View style={styles.headerRow}>
         <Pressable style={styles.iconBtn} onPress={nav.pop} hitSlop={8}>
-          <Ionicons name="chevron-back" size={22} color={NAVY} />
+          <Ionicons name="chevron-back" size={22} color={fg(NAVY)} />
         </Pressable>
         <View style={styles.headerTitleWrap}>
           <Text style={styles.headerTitle}>Leaderboard</Text>
@@ -60,7 +61,7 @@ export default function LeaderboardScreen({ token, testId, nav }: Props) {
 
       {loading && (
         <View style={styles.loadingBox}>
-          <ActivityIndicator color={NAVY} size="large" />
+          <ActivityIndicator color={fg(NAVY)} size="large" />
         </View>
       )}
 
@@ -120,7 +121,7 @@ export default function LeaderboardScreen({ token, testId, nav }: Props) {
 
           {data.top.length === 0 && (
             <View style={styles.emptyBox}>
-              <Ionicons name="trophy-outline" size={28} color={MUTED} />
+              <Ionicons name="trophy-outline" size={28} color={fg(MUTED)} />
               <Text style={styles.emptyText}>No completed attempts yet for this test.</Text>
             </View>
           )}
@@ -152,7 +153,7 @@ function PodiumCard({ entry, color, big }: { entry: LeaderboardEntry; color: str
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   root: {
     flex: 1,
     backgroundColor: '#F5F4EF',
@@ -322,4 +323,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: MUTED,
   },
+}, {
+  // Medal circles stay bright, so the initials stay dark.
+  podiumAvatarText: { color: NAVY },
 });

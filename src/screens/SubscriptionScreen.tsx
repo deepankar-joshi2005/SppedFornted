@@ -7,7 +7,6 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -22,6 +21,7 @@ import {
   verifySubscriptionPayment,
 } from '../services/subscription.service';
 import { ERROR, GOLD, MUTED, NAVY } from '../theme/colors';
+import { bg, fg, themedStyles } from '../theme/theme';
 
 type Props = {
   token: string;
@@ -106,7 +106,7 @@ export default function SubscriptionScreen({ token, nav }: Props) {
     <SafeAreaView style={styles.root} edges={['top']}>
       <View style={styles.headerRow}>
         <Pressable style={styles.iconBtn} onPress={nav.pop} hitSlop={8}>
-          <Ionicons name="chevron-back" size={22} color={NAVY} />
+          <Ionicons name="chevron-back" size={22} color={fg(NAVY)} />
         </Pressable>
         <Text style={styles.headerTitle}>Subscription</Text>
         <View style={styles.iconBtn} />
@@ -114,7 +114,7 @@ export default function SubscriptionScreen({ token, nav }: Props) {
 
       {loading && !data && (
         <View style={styles.loadingBox}>
-          <ActivityIndicator color={NAVY} size="large" />
+          <ActivityIndicator color={fg(NAVY)} size="large" />
         </View>
       )}
 
@@ -132,7 +132,7 @@ export default function SubscriptionScreen({ token, nav }: Props) {
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={NAVY} />
+            <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={fg(NAVY)} />
           }
         >
           {/* Expiry warning banner */}
@@ -153,7 +153,7 @@ export default function SubscriptionScreen({ token, nav }: Props) {
             <>
               {/* Active premium card */}
               <LinearGradient
-                colors={['#12255A', '#1C3A7A']}
+                colors={bg(['#12255A', '#1C3A7A'])}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={styles.activeCard}
@@ -195,7 +195,7 @@ export default function SubscriptionScreen({ token, nav }: Props) {
                   disabled={buying}
                 >
                   <LinearGradient
-                    colors={['#E4483C', '#B91C1C']}
+                    colors={bg(['#E4483C', '#B91C1C'])}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 0 }}
                     style={styles.subscribeBtn}
@@ -214,7 +214,7 @@ export default function SubscriptionScreen({ token, nav }: Props) {
               <>
                 {/* Premium offer hero */}
                 <LinearGradient
-                  colors={['#0F1B3B', '#20306A']}
+                  colors={bg(['#0F1B3B', '#20306A'])}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
                   style={styles.heroCard}
@@ -246,7 +246,7 @@ export default function SubscriptionScreen({ token, nav }: Props) {
                   <Text style={styles.featuresTitle}>What you get</Text>
                   {plan.features.map((f, i) => (
                     <View key={i} style={styles.featureRow}>
-                      <Ionicons name="checkmark-circle" size={20} color="#22A559" />
+                      <Ionicons name="checkmark-circle" size={20} color={fg('#22A559')} />
                       <Text style={styles.featureText}>{f}</Text>
                     </View>
                   ))}
@@ -258,7 +258,7 @@ export default function SubscriptionScreen({ token, nav }: Props) {
                   disabled={buying}
                 >
                   <LinearGradient
-                    colors={['#072A54', '#0E447E', '#185B9E', '#EAA510']}
+                    colors={bg(['#072A54', '#0E447E', '#185B9E', '#EAA510'])}
                     locations={[0, 0.45, 0.72, 1]}
                     start={{ x: 0, y: 0.5 }}
                     end={{ x: 1, y: 0.5 }}
@@ -276,7 +276,7 @@ export default function SubscriptionScreen({ token, nav }: Props) {
                 </Pressable>
 
                 <View style={styles.secureRow}>
-                  <Ionicons name="lock-closed-outline" size={13} color={MUTED} />
+                  <Ionicons name="lock-closed-outline" size={13} color={fg(MUTED)} />
                   <Text style={styles.secureText}>100% Secure Checkout | UPI, GPay, Cards</Text>
                 </View>
               </>
@@ -290,7 +290,7 @@ export default function SubscriptionScreen({ token, nav }: Props) {
               {data.history.map((h) => (
                 <View key={h.id} style={styles.historyRow}>
                   <View style={styles.historyIconWrap}>
-                    <Ionicons name="receipt-outline" size={18} color={NAVY} />
+                    <Ionicons name="receipt-outline" size={18} color={fg(NAVY)} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.historyTitle}>1 Year All-Access Plan</Text>
@@ -327,6 +327,12 @@ export default function SubscriptionScreen({ token, nav }: Props) {
 
       <RazorpayCheckoutModal
         visible={checkoutVisible}
+        token={token}
+        onQrPaid={() => {
+          setCheckoutVisible(false);
+          load();
+          Alert.alert('Welcome to Premium! 🎉', 'Your 1 Year All-Access Plan is now active.');
+        }}
         orderData={order}
         onSuccess={handleSuccess}
         onCancel={() => setCheckoutVisible(false)}
@@ -339,7 +345,7 @@ export default function SubscriptionScreen({ token, nav }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   root: { flex: 1, backgroundColor: '#F5F4EF' },
   headerRow: {
     flexDirection: 'row',
@@ -501,4 +507,9 @@ const styles = StyleSheet.create({
   statusPillText: { fontSize: 10, fontWeight: '800' },
   statusPillTextActive: { color: '#22A559' },
   statusPillTextExpired: { color: MUTED },
+}, {
+  // These sit on gold / green pills that stay bright, so the text stays dark.
+  subscribedTagText: { color: '#0B3D1E' },
+  daysLeftText: { color: '#12255A' },
+  premiumBadgeText: { color: '#12255A' },
 });

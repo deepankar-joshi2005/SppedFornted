@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import { NAVY } from '../theme/colors';
+import { fg, themedStyles } from '../theme/theme';
 
 interface Props {
   label?: string;
@@ -126,7 +127,7 @@ export default function DateInputField({
         onPress={openPicker}
         activeOpacity={0.7}
       >
-        <Ionicons name="calendar-outline" size={18} color={NAVY} style={styles.calendarIcon} />
+        <Ionicons name="calendar-outline" size={18} color={fg(NAVY)} style={styles.calendarIcon} />
         <Text style={[styles.inputText, !displayText && styles.placeholderText]}>
           {displayText || placeholder}
         </Text>
@@ -153,13 +154,13 @@ export default function DateInputField({
             {/* Header: < Month Year > */}
             <View style={styles.headerRow}>
               <TouchableOpacity onPress={handlePrevMonth} style={styles.arrowBtn} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-                <Ionicons name="chevron-back" size={20} color="#0F172A" />
+                <Ionicons name="chevron-back" size={20} color={fg('#0F172A')} />
               </TouchableOpacity>
               <Text style={styles.monthYearTitle}>
                 {MONTH_NAMES[selMonth]} {selYear}
               </Text>
               <TouchableOpacity onPress={handleNextMonth} style={styles.arrowBtn} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-                <Ionicons name="chevron-forward" size={20} color="#0F172A" />
+                <Ionicons name="chevron-forward" size={20} color={fg('#0F172A')} />
               </TouchableOpacity>
             </View>
 
@@ -200,7 +201,7 @@ export default function DateInputField({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   wrapper: { marginBottom: 14 },
   inputRow: {
     flexDirection: 'row',

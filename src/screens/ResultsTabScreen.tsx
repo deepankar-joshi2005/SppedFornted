@@ -5,7 +5,6 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -15,6 +14,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { getHistory, HistoryItem } from '../services/attempts.service';
 import { getPerformance, PerformanceData } from '../services/performance.service';
 import { CARD_SHADOW, ERROR, GOLD, GOLD_GRADIENT, MUTED, NAVY, SOFT_SHADOW } from '../theme/colors';
+import { bg, fg, themedStyles } from '../theme/theme';
 
 type Props = {
   token: string;
@@ -66,12 +66,12 @@ export default function ResultsTabScreen({ token, nav }: Props) {
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={NAVY} />
+          <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={fg(NAVY)} />
         }
       >
         {loading && !performance && (
           <View style={styles.loadingBox}>
-            <ActivityIndicator color={NAVY} size="large" />
+            <ActivityIndicator color={fg(NAVY)} size="large" />
           </View>
         )}
 
@@ -86,11 +86,11 @@ export default function ResultsTabScreen({ token, nav }: Props) {
             <View style={styles.statsGrid}>
               <StatCard label={t('tests_attempted', 'Attempted')} value={`${performance.attempted} ${t('tests_in_category', 'Tests')}`} />
               <StatCard label={t('avg_score', 'Avg Score')} value={`${performance.avgScore}%`} />
-              <StatCard label={`${t('avg_score', 'Best Score')}`} value={`${performance.bestScore}%`} valueColor="#2E9E5B" />
+              <StatCard label={`${t('avg_score', 'Best Score')}`} value={`${performance.bestScore}%`} valueColor={fg('#2E9E5B')} />
               <StatCard
                 label="Improvement"
                 value={`${performance.improvement >= 0 ? '+' : ''}${performance.improvement}%`}
-                valueColor={performance.improvement >= 0 ? NAVY : ERROR}
+                valueColor={fg(performance.improvement >= 0 ? NAVY : ERROR)}
               />
             </View>
 
@@ -104,7 +104,7 @@ export default function ResultsTabScreen({ token, nav }: Props) {
                     <View style={styles.barCol} key={idx}>
                       <View style={styles.barTrack}>
                         <LinearGradient
-                          colors={GOLD_GRADIENT}
+                          colors={bg(GOLD_GRADIENT)}
                           style={[styles.bar, { height: `${Math.max(score, 4)}%` }]}
                         />
                       </View>
@@ -129,7 +129,7 @@ export default function ResultsTabScreen({ token, nav }: Props) {
                   <View key={s.subject} style={styles.subjectRow}>
                     <View style={styles.subjectLabelRow}>
                       <Text style={styles.subjectName}>{s.subject}</Text>
-                      <Text style={[styles.subjectPercent, { color: masteryColor(s.label) }]}>
+                      <Text style={[styles.subjectPercent, { color: fg(masteryColor(s.label)) }]}>
                         {s.accuracy}% ({s.label})
                       </Text>
                     </View>
@@ -137,7 +137,7 @@ export default function ResultsTabScreen({ token, nav }: Props) {
                       <View
                         style={[
                           styles.progressFill,
-                          { width: `${s.accuracy}%`, backgroundColor: masteryColor(s.label) },
+                          { width: `${s.accuracy}%`, backgroundColor: bg(masteryColor(s.label)) },
                         ]}
                       />
                     </View>
@@ -207,12 +207,12 @@ function StatCard({
   return (
     <View style={styles.statCard}>
       <Text style={styles.statLabel}>{label}</Text>
-      <Text style={[styles.statValue, valueColor ? { color: valueColor } : null]}>{value}</Text>
+      <Text style={[styles.statValue, valueColor ? { color: fg(valueColor) } : null]}>{value}</Text>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   root: {
     flex: 1,
     backgroundColor: '#F5F4EF',

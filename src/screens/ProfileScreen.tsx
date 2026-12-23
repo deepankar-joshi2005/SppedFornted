@@ -8,7 +8,6 @@ import {
   Image,
   Pressable,
   ScrollView,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -21,6 +20,7 @@ import { Nav, Route } from '../navigation/types';
 import { getProfile, ProfileData, updateProfileImage } from '../services/profile.service';
 import { uploadImage } from '../services/upload.service';
 import { ERROR, MUTED, NAVY } from '../theme/colors';
+import { bd, bg, fg, themedStyles } from '../theme/theme';
 
 type Props = {
   token: string;
@@ -168,14 +168,14 @@ export default function ProfileScreen({ token, nav, onLogout }: Props) {
           token={token}
           style={styles.bellButton}
           size={21}
-          color="#101F42"
+          color={fg('#101F42')}
           onPress={() => nav.push({ name: 'notifications' })}
         />
       </View>
 
       {loading && !profile && (
         <View style={styles.loadingBox}>
-          <ActivityIndicator color={NAVY} size="large" />
+          <ActivityIndicator color={fg(NAVY)} size="large" />
         </View>
       )}
 
@@ -189,7 +189,7 @@ export default function ProfileScreen({ token, nav, onLogout }: Props) {
         <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
           {/* Top Hero Student Profile Card */}
           <LinearGradient
-            colors={['#0F1B3B', '#172B5E']}
+            colors={bg(['#0F1B3B', '#172B5E'])}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.heroCard}
@@ -218,7 +218,7 @@ export default function ProfileScreen({ token, nav, onLogout }: Props) {
                   disabled={uploadingPhoto}
                   hitSlop={6}
                 >
-                  <Ionicons name="camera" size={13} color="#101F42" />
+                  <Ionicons name="camera" size={13} color={fg('#101F42')} />
                 </Pressable>
               </View>
 
@@ -263,12 +263,12 @@ export default function ProfileScreen({ token, nav, onLogout }: Props) {
               style={styles.expiryStrip}
               onPress={() => nav.push({ name: 'subscription' })}
             >
-              <Ionicons name="warning" size={16} color="#C0392B" />
+              <Ionicons name="warning" size={16} color={fg('#C0392B')} />
               <Text style={styles.expiryStripText}>
                 Plan expiring in {profile.subscription.daysLeft} day
                 {profile.subscription.daysLeft === 1 ? '' : 's'} — tap to renew
               </Text>
-              <Ionicons name="chevron-forward" size={16} color="#C0392B" />
+              <Ionicons name="chevron-forward" size={16} color={fg('#C0392B')} />
             </Pressable>
           )}
 
@@ -294,7 +294,7 @@ export default function ProfileScreen({ token, nav, onLogout }: Props) {
                     cx="25"
                     cy="25"
                     r={ringRadius}
-                    stroke="#E2E8F0"
+                    stroke={bd('#E2E8F0')}
                     strokeWidth={strokeWidth}
                     fill="none"
                   />
@@ -303,7 +303,7 @@ export default function ProfileScreen({ token, nav, onLogout }: Props) {
                     cx="25"
                     cy="25"
                     r={ringRadius}
-                    stroke="#142C66"
+                    stroke={fg('#142C66')}
                     strokeWidth={strokeWidth}
                     strokeDasharray={circumference}
                     strokeDashoffset={strokeDashoffset}
@@ -336,11 +336,11 @@ export default function ProfileScreen({ token, nav, onLogout }: Props) {
                 style={[styles.menuItemRow, index > 0 && styles.menuItemBorderTop]}
                 onPress={() => nav.push(item.route)}
               >
-                <View style={[styles.menuIconBox, { backgroundColor: item.iconBg }]}>
-                  <Ionicons name={item.icon} size={22} color={item.iconColor} />
+                <View style={[styles.menuIconBox, { backgroundColor: bg(item.iconBg) }]}>
+                  <Ionicons name={item.icon} size={22} color={fg(item.iconColor)} />
                 </View>
                 <Text style={styles.menuItemLabel}>{item.label}</Text>
-                <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+                <Ionicons name="chevron-forward" size={18} color={fg('#94A3B8')} />
               </Pressable>
             ))}
           </View>
@@ -353,18 +353,18 @@ export default function ProfileScreen({ token, nav, onLogout }: Props) {
                 style={[styles.menuItemRow, index > 0 && styles.menuItemBorderTop]}
                 onPress={() => nav.push(item.route)}
               >
-                <View style={[styles.menuIconBox, { backgroundColor: item.iconBg }]}>
-                  <Ionicons name={item.icon} size={22} color={item.iconColor} />
+                <View style={[styles.menuIconBox, { backgroundColor: bg(item.iconBg) }]}>
+                  <Ionicons name={item.icon} size={22} color={fg(item.iconColor)} />
                 </View>
                 <Text style={styles.menuItemLabel}>{item.label}</Text>
-                <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+                <Ionicons name="chevron-forward" size={18} color={fg('#94A3B8')} />
               </Pressable>
             ))}
           </View>
 
           {/* Logout Button */}
           <Pressable style={styles.logoutBtn} onPress={onLogout}>
-            <Ionicons name="log-out-outline" size={18} color={ERROR} />
+            <Ionicons name="log-out-outline" size={18} color={fg(ERROR)} />
             <Text style={styles.logoutText}>{t('logout', 'Logout')}</Text>
           </Pressable>
         </ScrollView>
@@ -373,7 +373,7 @@ export default function ProfileScreen({ token, nav, onLogout }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   root: {
     flex: 1,
     backgroundColor: '#F7F8FA',
@@ -679,4 +679,8 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     fontSize: 13.5,
   },
+}, {
+  // These sit on gold / green pills that stay bright, so the text stays dark.
+  targetPillText: { color: '#0F172A' },
+  subscribedPillText: { color: '#0B3D1E' },
 });

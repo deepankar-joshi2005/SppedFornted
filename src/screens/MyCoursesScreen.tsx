@@ -1,8 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Nav } from '../navigation/types';
 import { GOLD_TINT, MUTED, NAVY } from '../theme/colors';
+import { fg, themedStyles } from '../theme/theme';
 
 type Props = {
   nav: Nav;
@@ -13,7 +14,7 @@ export default function MyCoursesScreen({ nav }: Props) {
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       <View style={styles.headerRow}>
         <Pressable style={styles.iconBtn} onPress={nav.pop} hitSlop={8}>
-          <Ionicons name="chevron-back" size={22} color={NAVY} />
+          <Ionicons name="chevron-back" size={22} color={fg(NAVY)} />
         </Pressable>
         <Text style={styles.headerTitle}>My Courses</Text>
         <View style={styles.iconBtn} />
@@ -21,7 +22,7 @@ export default function MyCoursesScreen({ nav }: Props) {
 
       <View style={styles.emptyWrap}>
         <View style={styles.iconCircle}>
-          <Ionicons name="school-outline" size={40} color={NAVY} />
+          <Ionicons name="school-outline" size={40} color={fg(NAVY)} />
         </View>
         <Text style={styles.emptyTitle}>No Courses Right Now</Text>
         <Text style={styles.emptySubtitle}>
@@ -33,7 +34,7 @@ export default function MyCoursesScreen({ nav }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   root: {
     flex: 1,
     backgroundColor: '#F5F6FA',

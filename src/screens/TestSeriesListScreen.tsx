@@ -8,7 +8,6 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -26,6 +25,7 @@ import {
 import { getSeriesByCategory, SeriesByCategoryItem } from '../services/tests.service';
 import { getStreakDays } from '../services/dashboard.service';
 import { ERROR, GOLD, MUTED, NAVY } from '../theme/colors';
+import { fg, themedStyles } from '../theme/theme';
 
 type Props = {
   token: string;
@@ -118,13 +118,13 @@ export default function TestSeriesListScreen({ token, category, categoryIcon, na
       <View style={styles.headerRow}>
         <View style={styles.headerTitleWrap}>
           <Pressable style={styles.backBtn} onPress={nav.pop} hitSlop={8}>
-            <Ionicons name="chevron-back" size={22} color="#1E1E1E" />
+            <Ionicons name="chevron-back" size={22} color={fg('#1E1E1E')} />
           </Pressable>
           <View style={styles.headerLogoWrap}>
             {categoryIcon ? (
               <Image source={{ uri: categoryIcon }} style={styles.headerLogoImg} resizeMode="cover" />
             ) : (
-              <Ionicons name="sparkles" size={16} color="#FDE68A" />
+              <Ionicons name="sparkles" size={16} color={fg('#FDE68A')} />
             )}
           </View>
           <Text style={styles.headerTitle} numberOfLines={1}>
@@ -144,7 +144,7 @@ export default function TestSeriesListScreen({ token, category, categoryIcon, na
         style={styles.mainScroll}
         contentContainerStyle={styles.scrollContent}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={NAVY} />
+          <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={fg(NAVY)} />
         }
       >
         {/* Top Stats Banner Card */}
@@ -183,14 +183,14 @@ export default function TestSeriesListScreen({ token, category, categoryIcon, na
             onPress={() => setHowItWorksVisible(true)}
             hitSlop={8}
           >
-            <Ionicons name="information-circle-outline" size={16} color="#64748B" />
+            <Ionicons name="information-circle-outline" size={16} color={fg('#64748B')} />
             <Text style={styles.howItWorksText}>How it works</Text>
           </Pressable>
         </View>
 
         {loading && !series && (
           <View style={styles.loadingBox}>
-            <ActivityIndicator color={NAVY} size="large" />
+            <ActivityIndicator color={fg(NAVY)} size="large" />
           </View>
         )}
 
@@ -205,7 +205,7 @@ export default function TestSeriesListScreen({ token, category, categoryIcon, na
 
         {series?.length === 0 && (
           <View style={styles.emptyBox}>
-            <Ionicons name="document-text-outline" size={36} color={MUTED} />
+            <Ionicons name="document-text-outline" size={36} color={fg(MUTED)} />
             <Text style={styles.emptyText}>No test series available in this category yet.</Text>
           </View>
         )}
@@ -239,7 +239,7 @@ export default function TestSeriesListScreen({ token, category, categoryIcon, na
                   {categoryIcon ? (
                     <Image source={{ uri: categoryIcon }} style={styles.cardLogoImg} resizeMode="contain" />
                   ) : (
-                    <Ionicons name="school" size={24} color={NAVY} />
+                    <Ionicons name="school" size={24} color={fg(NAVY)} />
                   )}
                 </View>
 
@@ -276,12 +276,12 @@ export default function TestSeriesListScreen({ token, category, categoryIcon, na
                       }}
                     >
                       <Text style={styles.actionPillTextLocked}>Unlock Now</Text>
-                      <Ionicons name="lock-closed" size={12} color="#92400E" />
+                      <Ionicons name="lock-closed" size={12} color={fg('#92400E')} />
                     </Pressable>
                   ) : (
                     <View style={[styles.actionPill, styles.actionPillOpen]}>
                       <Text style={styles.actionPillTextOpen}>Open</Text>
-                      <Ionicons name="chevron-down" size={14} color="#1E1E1E" />
+                      <Ionicons name="chevron-down" size={14} color={fg('#1E1E1E')} />
                     </View>
                   )}
                 </View>
@@ -298,7 +298,7 @@ export default function TestSeriesListScreen({ token, category, categoryIcon, na
             <View style={styles.infoModalHeader}>
               <Text style={styles.infoModalTitle}>About Test Series</Text>
               <Pressable onPress={() => setHowItWorksVisible(false)} hitSlop={8}>
-                <Ionicons name="close" size={22} color="#1E1E1E" />
+                <Ionicons name="close" size={22} color={fg('#1E1E1E')} />
               </Pressable>
             </View>
 
@@ -344,6 +344,11 @@ export default function TestSeriesListScreen({ token, category, categoryIcon, na
       {/* Razorpay WebView Checkout Modal */}
       <RazorpayCheckoutModal
         visible={razorpayVisible}
+        token={token}
+        onQrPaid={() => {
+          setRazorpayVisible(false);
+          load(true);
+        }}
         orderData={razorpayOrder}
         onSuccess={handleRazorpaySuccess}
         onCancel={() => setRazorpayVisible(false)}
@@ -356,7 +361,7 @@ export default function TestSeriesListScreen({ token, category, categoryIcon, na
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   root: {
     flex: 1,
     backgroundColor: '#FAF6F0',

@@ -6,7 +6,6 @@ import {
   Linking,
   Pressable,
   ScrollView,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -15,6 +14,7 @@ import { Nav } from '../navigation/types';
 import { getSocialMediaLinks, SocialMediaLink } from '../services/socialMedia.service';
 import { getSocialPlatformMeta } from '../utils/socialPlatforms';
 import { ERROR, MUTED, NAVY, SOFT_SHADOW } from '../theme/colors';
+import { bg, fg, themedStyles } from '../theme/theme';
 
 type Props = {
   token: string;
@@ -57,7 +57,7 @@ export default function SocialMediaScreen({ token, nav }: Props) {
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       <View style={styles.headerRow}>
         <Pressable style={styles.iconBtn} onPress={nav.pop} hitSlop={8}>
-          <Ionicons name="chevron-back" size={22} color={NAVY} />
+          <Ionicons name="chevron-back" size={22} color={fg(NAVY)} />
         </Pressable>
         <Text style={styles.headerTitle}>Social Media</Text>
         <View style={styles.iconBtn} />
@@ -77,7 +77,7 @@ export default function SocialMediaScreen({ token, nav }: Props) {
 
         {loading && !links && (
           <View style={styles.loadingBox}>
-            <ActivityIndicator color={NAVY} size="large" />
+            <ActivityIndicator color={fg(NAVY)} size="large" />
           </View>
         )}
 
@@ -92,7 +92,7 @@ export default function SocialMediaScreen({ token, nav }: Props) {
 
         {links?.length === 0 && (
           <View style={styles.emptyBox}>
-            <Ionicons name="share-social-outline" size={30} color={MUTED} />
+            <Ionicons name="share-social-outline" size={30} color={fg(MUTED)} />
             <Text style={styles.emptyText}>No social media links added yet.</Text>
           </View>
         )}
@@ -106,7 +106,7 @@ export default function SocialMediaScreen({ token, nav }: Props) {
                 style={styles.platformCard}
                 onPress={() => handleOpenLink(item)}
               >
-                <View style={[styles.platformIconCircle, { backgroundColor: meta.color }]}>
+                <View style={[styles.platformIconCircle, { backgroundColor: bg(meta.color) }]}>
                   <Ionicons name={meta.icon} size={26} color="#FFFFFF" />
                 </View>
                 <Text style={styles.platformLabel} numberOfLines={1}>
@@ -114,7 +114,7 @@ export default function SocialMediaScreen({ token, nav }: Props) {
                 </Text>
                 <View style={styles.connectPill}>
                   <Text style={styles.connectPillText}>Connect</Text>
-                  <Ionicons name="arrow-forward" size={11} color={NAVY} />
+                  <Ionicons name="arrow-forward" size={11} color={fg(NAVY)} />
                 </View>
               </Pressable>
             );
@@ -125,7 +125,7 @@ export default function SocialMediaScreen({ token, nav }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   root: {
     flex: 1,
     backgroundColor: '#F5F6FA',

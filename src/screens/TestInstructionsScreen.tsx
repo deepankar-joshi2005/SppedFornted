@@ -6,7 +6,6 @@ import {
   Modal,
   Pressable,
   ScrollView,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -28,6 +27,7 @@ import {
   verifyRazorpayPayment,
 } from '../services/purchases.service';
 import { CARD_SHADOW, ERROR, GOLD, GOLD_TINT, MUTED, NAVY, SOFT_SHADOW } from '../theme/colors';
+import { bg, fg, themedStyles } from '../theme/theme';
 
 type Props = {
   token: string;
@@ -311,7 +311,7 @@ export default function TestInstructionsScreen({ token, testId, nav }: Props) {
     return (
       <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
         <View style={styles.loadingBox}>
-          <ActivityIndicator color={NAVY} size="large" />
+          <ActivityIndicator color={fg(NAVY)} size="large" />
         </View>
       </SafeAreaView>
     );
@@ -336,7 +336,7 @@ export default function TestInstructionsScreen({ token, testId, nav }: Props) {
           onPress={step === 'language' ? nav.pop : () => setStep(step === 'symbols' ? 'instructions' : 'language')}
           hitSlop={8}
         >
-          <Ionicons name="chevron-back" size={22} color={NAVY} />
+          <Ionicons name="chevron-back" size={22} color={fg(NAVY)} />
         </Pressable>
         <Text style={styles.headerTitle} numberOfLines={1}>
           {data?.title ?? 'Test'}
@@ -346,7 +346,7 @@ export default function TestInstructionsScreen({ token, testId, nav }: Props) {
           hitSlop={8}
           onPress={() => nav.push({ name: 'notifications' })}
         >
-          <Ionicons name="notifications-outline" size={20} color={NAVY} />
+          <Ionicons name="notifications-outline" size={20} color={fg(NAVY)} />
         </Pressable>
       </View>
 
@@ -399,6 +399,12 @@ export default function TestInstructionsScreen({ token, testId, nav }: Props) {
       {/* Razorpay WebView Checkout Modal */}
       <RazorpayCheckoutModal
         visible={razorpayVisible}
+        token={token}
+        onQrPaid={() => {
+          setRazorpayVisible(false);
+          Alert.alert('Unlocked! 🎉', 'Test Series unlocked successfully! Starting test...');
+          handleBegin();
+        }}
         orderData={razorpayOrder}
         onSuccess={handleRazorpaySuccess}
         onCancel={() => setRazorpayVisible(false)}
@@ -463,7 +469,7 @@ function LanguageStep({
           </Text>
           {data.negativeMarks > 0 && (
             <View style={styles.negBadge}>
-              <Ionicons name="alert-circle" size={12} color="#B45309" />
+              <Ionicons name="alert-circle" size={12} color={fg('#B45309')} />
               <Text style={styles.negBadgeText}>
                 Negative Marking: -{data.negativeMarks} per wrong answer
               </Text>
@@ -502,14 +508,14 @@ function LanguageStep({
                 </View>
               </View>
               {language === lang && (
-                <Ionicons name="checkmark-circle" size={22} color={NAVY} />
+                <Ionicons name="checkmark-circle" size={22} color={fg(NAVY)} />
               )}
             </Pressable>
           ))}
         </View>
 
         <View style={styles.langNote}>
-          <Ionicons name="information-circle-outline" size={15} color={MUTED} />
+          <Ionicons name="information-circle-outline" size={15} color={fg(MUTED)} />
           <Text style={styles.langNoteText}>
             You can change language for individual questions during the test.
             {'\n'}परीक्षा के दौरान प्रत्येक प्रश्न के लिए भाषा बदली जा सकती है।
@@ -565,7 +571,7 @@ function InstructionsStep({
             label={bi('Negative Marks', 'नकारात्मक अंक')}
             value={data.negativeMarks > 0 ? `-${data.negativeMarks}` : bi('None', 'नहीं')}
             icon="remove-circle-outline"
-            valueColor={data.negativeMarks > 0 ? ERROR : '#2E9E5B'}
+            valueColor={fg(data.negativeMarks > 0 ? ERROR : '#2E9E5B')}
           />
         </View>
 
@@ -746,11 +752,11 @@ function SymbolsStep({
             >
               <View style={[styles.tableCell, { flex: 0.7, alignItems: 'center' }]}>
                 {item.num !== undefined ? (
-                  <View style={[styles.numBox, { backgroundColor: item.bg }]}>
+                  <View style={[styles.numBox, { backgroundColor: bg(item.bg) }]}>
                     <Text style={styles.numBoxText}>{item.num}</Text>
                   </View>
                 ) : (
-                  <Ionicons name={item.symbol as any} size={22} color={item.color} />
+                  <Ionicons name={item.symbol as any} size={22} color={fg(item.color)} />
                 )}
               </View>
               <Text style={[styles.tableCell, styles.tableCellText, { flex: 2.3, lineHeight: 18 }]}>
@@ -764,7 +770,7 @@ function SymbolsStep({
         <View style={styles.langSelectNote}>
           <Text style={styles.langSelectNoteTitle}>
             {bi('Your selected language: ', 'आपकी चुनी हुई भाषा: ')}
-            <Text style={{ color: NAVY, fontWeight: '800' }}>{language === 'Hindi' ? 'हिंदी' : 'English'}</Text>
+            <Text style={{ color: fg(NAVY), fontWeight: '800' }}>{language === 'Hindi' ? 'हिंदी' : 'English'}</Text>
           </Text>
           <Text style={styles.langSelectNoteBody}>
             {bi(
@@ -828,9 +834,9 @@ function StatBox({
 }) {
   return (
     <View style={styles.statBox}>
-      <Ionicons name={icon as any} size={18} color={GOLD} />
+      <Ionicons name={icon as any} size={18} color={fg(GOLD)} />
       <Text style={styles.statLabel}>{label}</Text>
-      <Text style={[styles.statValue, valueColor ? { color: valueColor } : {}]}>{value}</Text>
+      <Text style={[styles.statValue, valueColor ? { color: fg(valueColor) } : {}]}>{value}</Text>
     </View>
   );
 }
@@ -870,7 +876,7 @@ function InstructionSection({
 // ─── Styles ───────────────────────────────────────────────────────────────────
 const ERROR_COLOR = '#C0392B';
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   root: { flex: 1, backgroundColor: '#F5F4EF' },
   headerRow: {
     flexDirection: 'row',

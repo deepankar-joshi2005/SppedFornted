@@ -6,7 +6,6 @@ import {
   Easing,
   Pressable,
   ScrollView,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -25,6 +24,7 @@ import Svg, {
 import { Nav } from '../navigation/types';
 import { AttemptResult, getResult, ScoreDistributionPoint, SectionBreakdown } from '../services/attempts.service';
 import { ERROR, GOLD, MUTED, NAVY } from '../theme/colors';
+import { bd, bg, fg, themedStyles } from '../theme/theme';
 
 type Props = {
   token: string;
@@ -88,7 +88,7 @@ export default function TestResultScreen({ token, attemptId, nav }: Props) {
     <SafeAreaView style={styles.root} edges={['top']}>
       <View style={styles.headerRow}>
         <Pressable style={styles.iconBtn} onPress={nav.pop} hitSlop={8}>
-          <Ionicons name="arrow-back" size={22} color={NAVY} />
+          <Ionicons name="arrow-back" size={22} color={fg(NAVY)} />
         </Pressable>
         <Text style={styles.headerTitle} numberOfLines={1}>
           {result?.title ?? 'Result'}
@@ -119,7 +119,7 @@ export default function TestResultScreen({ token, attemptId, nav }: Props) {
 
       {loading && (
         <View style={styles.loadingBox}>
-          <ActivityIndicator color={NAVY} size="large" />
+          <ActivityIndicator color={fg(NAVY)} size="large" />
         </View>
       )}
 
@@ -177,22 +177,22 @@ function SummaryTab({ result }: { result: AttemptResult }) {
         <View style={styles.statGrid}>
           <StatCell
             icon="clipboard-text-outline"
-            iconColor={NAVY}
+            iconColor={fg(NAVY)}
             label="Attempted"
             value={`${attempted}/${totalQuestions}`}
           />
-          <StatCell icon="check-decagram" iconColor="#22A559" label="Correct" value={String(result.correctCount)} />
-          <StatCell icon="close-octagon" iconColor={ERROR} label="Wrong" value={String(result.wrongCount)} />
-          <StatCell icon="file-document-outline" iconColor={GOLD} label="Total Score" value={result.score.toFixed(2)} />
+          <StatCell icon="check-decagram" iconColor={fg('#22A559')} label="Correct" value={String(result.correctCount)} />
+          <StatCell icon="close-octagon" iconColor={fg(ERROR)} label="Wrong" value={String(result.wrongCount)} />
+          <StatCell icon="file-document-outline" iconColor={fg(GOLD)} label="Total Score" value={result.score.toFixed(2)} />
           <StatCell
             icon="speedometer"
-            iconColor="#3B82F6"
+            iconColor={fg('#3B82F6')}
             label="Rank"
             value={result.rank && result.totalCandidates ? `${result.rank}/${result.totalCandidates}` : '—'}
           />
           <StatCell
             icon="medal-outline"
-            iconColor={GOLD}
+            iconColor={fg(GOLD)}
             label="Top Score"
             value={`${result.topScore.toFixed(2)}/${result.totalMarks}`}
           />
@@ -210,11 +210,11 @@ function SummaryTab({ result }: { result: AttemptResult }) {
         </View>
         <View style={styles.perfStatsRow}>
           <View style={styles.perfStatItem}>
-            <MaterialCommunityIcons name="chart-line" size={17} color={NAVY} />
+            <MaterialCommunityIcons name="chart-line" size={17} color={fg(NAVY)} />
             <Text style={styles.perfStatText}>Percentile : {percentile}%</Text>
           </View>
           <View style={styles.perfStatItem}>
-            <MaterialCommunityIcons name="target" size={17} color="#22A559" />
+            <MaterialCommunityIcons name="target" size={17} color={fg('#22A559')} />
             <Text style={styles.perfStatText}>Accuracy : {result.accuracy}%</Text>
           </View>
         </View>
@@ -239,20 +239,20 @@ function SummaryTab({ result }: { result: AttemptResult }) {
             <View style={styles.ratingLegendRow}>
               {(Object.keys(RATING_COLORS) as (keyof typeof RATING_COLORS)[]).map((key) => (
                 <View key={key} style={styles.ratingLegendItem}>
-                  <View style={[styles.ratingLegendDot, { backgroundColor: RATING_COLORS[key] }]} />
+                  <View style={[styles.ratingLegendDot, { backgroundColor: bg(RATING_COLORS[key]) }]} />
                   <Text style={styles.ratingLegendText}>{key}</Text>
                 </View>
               ))}
             </View>
 
             <View style={styles.totalScoreWrap}>
-              <RingGauge percent={result.scorePercent} color={tier.color} size={92} strokeWidth={9}>
+              <RingGauge percent={result.scorePercent} color={fg(tier.color)} size={92} strokeWidth={9}>
                 <Text style={styles.totalScoreRingLabel}>Total Score</Text>
                 <Text style={styles.totalScoreRingValue}>
                   {result.score.toFixed(1)}/{result.totalMarks.toFixed(1)}
                 </Text>
               </RingGauge>
-              <Text style={[styles.totalScoreTierLabel, { color: tier.color }]}>{tier.label}</Text>
+              <Text style={[styles.totalScoreTierLabel, { color: fg(tier.color) }]}>{tier.label}</Text>
             </View>
 
             <View style={styles.scoreBarsList}>
@@ -268,11 +268,11 @@ function SummaryTab({ result }: { result: AttemptResult }) {
                       <View
                         style={[
                           styles.scoreBarFill,
-                          { width: `${fillPercent}%`, backgroundColor: secTier.color },
+                          { width: `${fillPercent}%`, backgroundColor: bg(secTier.color) },
                         ]}
                       />
                     </View>
-                    <Text style={[styles.scoreBarValue, { color: secTier.color }]}>
+                    <Text style={[styles.scoreBarValue, { color: fg(secTier.color) }]}>
                       {sec.score.toFixed(2)} - {secTier.label}
                     </Text>
                   </View>
@@ -299,8 +299,8 @@ function StatCell({
 }) {
   return (
     <View style={styles.statCell}>
-      <View style={[styles.statIconWrap, { backgroundColor: `${iconColor}1A` }]}>
-        <MaterialCommunityIcons name={icon} size={19} color={iconColor} />
+      <View style={[styles.statIconWrap, { backgroundColor: bg(`${iconColor}1A`) }]}>
+        <MaterialCommunityIcons name={icon} size={19} color={fg(iconColor)} />
       </View>
       <View style={{ flex: 1 }}>
         <Text style={styles.statCellLabel}>{label}</Text>
@@ -326,13 +326,13 @@ function SectionalCard({
 
   return (
     <View style={styles.sectionalCard}>
-      <View style={[styles.sectionalCardHeader, { backgroundColor: headerColor }]}>
+      <View style={[styles.sectionalCardHeader, { backgroundColor: bg(headerColor) }]}>
         <Text style={styles.sectionalCardHeaderText} numberOfLines={1}>
           {section.name}
         </Text>
       </View>
       <View style={styles.sectionalCardBody}>
-        <RingGauge percent={correctFraction} color={headerColor} size={68} strokeWidth={6}>
+        <RingGauge percent={correctFraction} color={fg(headerColor)} size={68} strokeWidth={6}>
           <Text style={styles.sectionalRingLabel}>Correct</Text>
           <Text style={styles.sectionalRingValue}>
             {section.correct}/{section.total}
@@ -345,9 +345,9 @@ function SectionalCard({
             label="C/W"
             valueNode={
               <Text style={styles.sectionalStatValue}>
-                <Text style={{ color: '#22A559' }}>{section.correct}</Text>
+                <Text style={{ color: fg('#22A559') }}>{section.correct}</Text>
                 <Text>/</Text>
-                <Text style={{ color: ERROR }}>{section.wrong}</Text>
+                <Text style={{ color: fg(ERROR) }}>{section.wrong}</Text>
               </Text>
             }
           />
@@ -448,8 +448,8 @@ function PercentileChart({
     <Svg width="100%" height={CHART_VB_H} viewBox={`0 0 ${CHART_VB_W} ${CHART_VB_H}`}>
       <Defs>
         <LinearGradient id="percentileGradient" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor={NAVY} stopOpacity={0.55} />
-          <Stop offset="1" stopColor={NAVY} stopOpacity={0.04} />
+          <Stop offset="0" stopColor={fg(NAVY)} stopOpacity={0.55} />
+          <Stop offset="1" stopColor={fg(NAVY)} stopOpacity={0.04} />
         </LinearGradient>
       </Defs>
 
@@ -460,25 +460,25 @@ function PercentileChart({
             x2={CHART_VB_W - CHART_PAD_R}
             y1={scaleY(g)}
             y2={scaleY(g)}
-            stroke="#EDEBE4"
+            stroke={bd('#EDEBE4')}
             strokeWidth={1}
           />
-          <SvgText x={CHART_PAD_L - 6} y={scaleY(g) + 3} fontSize={8} fill={MUTED} textAnchor="end">
+          <SvgText x={CHART_PAD_L - 6} y={scaleY(g) + 3} fontSize={8} fill={fg(MUTED)} textAnchor="end">
             {g}
           </SvgText>
         </Fragment>
       ))}
-      <SvgText x={CHART_PAD_L} y={CHART_VB_H - 6} fontSize={8} fill={MUTED}>
+      <SvgText x={CHART_PAD_L} y={CHART_VB_H - 6} fontSize={8} fill={fg(MUTED)}>
         0
       </SvgText>
-      <SvgText x={CHART_VB_W - CHART_PAD_R} y={CHART_VB_H - 6} fontSize={8} fill={MUTED} textAnchor="end">
+      <SvgText x={CHART_VB_W - CHART_PAD_R} y={CHART_VB_H - 6} fontSize={8} fill={fg(MUTED)} textAnchor="end">
         {safeMax}
       </SvgText>
 
       <Polygon points={areaPoints} fill="url(#percentileGradient)" />
-      <Polyline points={linePoints} fill="none" stroke={NAVY} strokeWidth={2} />
+      <Polyline points={linePoints} fill="none" stroke={fg(NAVY)} strokeWidth={2} />
       <G>
-        <Circle cx={myX} cy={myY} r={5} fill="#FFFFFF" stroke={GOLD} strokeWidth={2.5} />
+        <Circle cx={myX} cy={myY} r={5} fill="#FFFFFF" stroke={fg(GOLD)} strokeWidth={2.5} />
       </G>
     </Svg>
   );
@@ -509,12 +509,12 @@ function RingGauge({
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <Svg width={size} height={size}>
         <G transform={`rotate(-90 ${center} ${center})`}>
-          <Circle cx={center} cy={center} r={radius} stroke="#EEEDE6" strokeWidth={strokeWidth} fill="transparent" />
+          <Circle cx={center} cy={center} r={radius} stroke={bd('#EEEDE6')} strokeWidth={strokeWidth} fill="transparent" />
           <Circle
             cx={center}
             cy={center}
             r={radius}
-            stroke={color}
+            stroke={fg(color)}
             strokeWidth={strokeWidth}
             strokeDasharray={`${dash} ${circumference - dash}`}
             strokeLinecap="round"
@@ -576,7 +576,7 @@ function SpeedGauge({
             cx={center}
             cy={center}
             r={radius}
-            stroke="#EEEDE6"
+            stroke={bd('#EEEDE6')}
             strokeWidth={strokeWidth}
             strokeDasharray={`${arcLen} ${circumference - arcLen}`}
             strokeLinecap="round"
@@ -586,7 +586,7 @@ function SpeedGauge({
             cx={center}
             cy={center}
             r={radius}
-            stroke="#22A559"
+            stroke={fg('#22A559')}
             strokeWidth={strokeWidth}
             strokeDasharray={`${fillLen} ${circumference - fillLen}`}
             strokeLinecap="round"
@@ -598,11 +598,11 @@ function SpeedGauge({
           y1={center}
           x2={needleX}
           y2={needleY}
-          stroke="#334155"
+          stroke={fg('#334155')}
           strokeWidth={3.5}
           strokeLinecap="round"
         />
-        <Circle cx={center} cy={center} r={6.5} fill="#334155" />
+        <Circle cx={center} cy={center} r={6.5} fill={fg('#334155')} />
         <Circle cx={center} cy={center} r={2.5} fill="#FFFFFF" />
       </Svg>
       <View style={styles.speedGaugeLabel} pointerEvents="none">
@@ -612,7 +612,7 @@ function SpeedGauge({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   root: {
     flex: 1,
     backgroundColor: '#F5F4EF',

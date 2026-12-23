@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
+import { Text, TextInput, TextInputProps, View } from 'react-native';
 import { ERROR, GOLD, MUTED, NAVY } from '../theme/colors';
+import { fg, themedStyles } from '../theme/theme';
 
 type Props = TextInputProps & {
   icon: keyof typeof Ionicons.glyphMap;
@@ -27,7 +28,7 @@ export default function FormInput({ icon, error, isPassword, verified, ...rest }
           !!error && styles.containerError,
         ]}
       >
-        <Ionicons name={icon} size={18} color={verified ? '#10B981' : focused ? GOLD : MUTED} style={styles.icon} />
+        <Ionicons name={icon} size={18} color={fg(verified ? '#10B981' : focused ? GOLD : MUTED)} style={styles.icon} />
         <TextInput
           {...rest}
           secureTextEntry={hidden}
@@ -39,12 +40,12 @@ export default function FormInput({ icon, error, isPassword, verified, ...rest }
             setFocused(false);
             rest.onBlur?.(e);
           }}
-          placeholderTextColor="#9AA3B2"
+          placeholderTextColor={fg('#9AA3B2')}
           style={[styles.input, !isEditable && styles.inputDisabled]}
         />
         {verified && (
           <View style={styles.verifiedBadge}>
-            <Ionicons name="checkmark-circle" size={16} color="#10B981" />
+            <Ionicons name="checkmark-circle" size={16} color={fg('#10B981')} />
             <Text style={styles.verifiedText}>Verified</Text>
           </View>
         )}
@@ -52,7 +53,7 @@ export default function FormInput({ icon, error, isPassword, verified, ...rest }
           <Ionicons
             name={hidden ? 'eye-outline' : 'eye-off-outline'}
             size={18}
-            color={MUTED}
+            color={fg(MUTED)}
             onPress={() => setHidden((h) => !h)}
             suppressHighlighting
           />
@@ -63,7 +64,7 @@ export default function FormInput({ icon, error, isPassword, verified, ...rest }
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   wrapper: {
     marginBottom: 14,
   },

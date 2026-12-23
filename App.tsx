@@ -41,6 +41,8 @@ import LiveMocksScreen from './src/screens/LiveMocksScreen';
 import AdminApp from './src/screens/admin/AdminApp';
 import { AuthUser, logoutUser } from './src/services/auth.service';
 import { LanguageProvider } from './src/context/LanguageContext';
+import { setActiveMode, ThemeContext, ThemeMode, DARK } from './src/theme/theme';
+import { loadThemeMode, saveThemeMode } from './src/utils/themeStorage';
 import { loadAuth, saveAuth, clearAuth, StoredAuth } from './src/utils/authStorage';
 
 type AuthScreen = 'landing' | 'signup' | 'login' | 'forgotPassword';
@@ -51,6 +53,7 @@ export default function App() {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [stack, setStack] = useState<Route[]>([{ name: 'tab', tab: 'home' }]);
+  const [themeMode, setThemeMode] = useState<ThemeMode>('light');
   const lastBackPressRef = useRef(0);
   const storedAuthRef = useRef<StoredAuth | null>(null);
   const authCheckedRef = useRef(false);
@@ -94,6 +97,22 @@ export default function App() {
       }
     });
   }, []);
+
+  useEffect(() => {
+    loadThemeMode().then(setThemeMode);
+  }, []);
+
+  const toggleTheme = () => {
+    const next: ThemeMode = themeMode === 'dark' ? 'light' : 'dark';
+    setThemeMode(next);
+    saveThemeMode(next);
+  };
+
+  // Dark mode is a student-panel feature; login and admin always stay light.
+  // Set during render so every screen below reads the right palette.
+  const isStudent = !!user && !!token && user.role !== 'admin';
+  const activeMode: ThemeMode = isStudent ? themeMode : 'light';
+  setActiveMode(activeMode);
 
   const nav: Nav = {
     push: (route) => setStack((s) => [...s, route]),
@@ -245,9 +264,10 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      <StatusBar style="dark" />
+      <StatusBar style={activeMode === 'dark' ? 'light' : 'dark'} />
+      <ThemeContext.Provider value={{ mode: activeMode, toggleTheme }}>
       <LanguageProvider initialLanguage={user.preferredLanguage || 'English'}>
-        <View style={{ flex: 1 }}>
+        <View style={{ flex: 1, backgroundColor: activeMode === 'dark' ? DARK.page : '#FFFFFF' }}>
           <View style={{ flex: 1 }}>
             {current.name === 'tab' && current.tab === 'home' && (
               <HomeScreen user={user} token={token} nav={nav} onLogout={onLogout} />
@@ -347,6 +367,7 @@ export default function App() {
           {activeTab && <BottomTabBar active={activeTab} onChange={(tab) => nav.resetToTab(tab)} />}
         </View>
       </LanguageProvider>
+      </ThemeContext.Provider>
     </SafeAreaProvider>
   );
 }

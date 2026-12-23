@@ -2,12 +2,13 @@ import { Asset } from 'expo-asset';
 import { Ionicons } from '@expo/vector-icons';
 import { Directory, File, Paths } from 'expo-file-system';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import WebView, { WebViewMessageEvent } from 'react-native-webview';
 import { resolveAssetUrl } from '../config/api';
 import { Nav } from '../navigation/types';
 import { ERROR, NAVY } from '../theme/colors';
+import { fg, themedStyles } from '../theme/theme';
 
 // Signed PDF URLs carry a `?exp=...&sig=...` that's re-minted (and therefore
 // different) every time the list screen is loaded, so the browser's own HTTP
@@ -128,7 +129,7 @@ export default function PdfViewerScreen({ title, fileUrl, nav }: Props) {
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       <View style={styles.headerRow}>
         <Pressable style={styles.iconBtn} onPress={nav.pop} hitSlop={8}>
-          <Ionicons name="chevron-back" size={22} color={NAVY} />
+          <Ionicons name="chevron-back" size={22} color={fg(NAVY)} />
         </Pressable>
         <Text style={styles.headerTitle} numberOfLines={1}>
           {title}
@@ -156,7 +157,7 @@ export default function PdfViewerScreen({ title, fileUrl, nav }: Props) {
 
         {status !== 'ready' && status !== 'error' && (
           <View style={styles.overlay} pointerEvents="none">
-            <ActivityIndicator color={NAVY} size="large" />
+            <ActivityIndicator color={fg(NAVY)} size="large" />
             <Text style={styles.overlayText}>
               {status === 'loading-asset'
                 ? 'Preparing viewer…'
@@ -169,7 +170,7 @@ export default function PdfViewerScreen({ title, fileUrl, nav }: Props) {
 
         {status === 'error' && (
           <View style={styles.overlay}>
-            <Ionicons name="alert-circle-outline" size={32} color={ERROR} />
+            <Ionicons name="alert-circle-outline" size={32} color={fg(ERROR)} />
             <Text style={styles.errorText}>{errorMessage || 'Failed to load this PDF.'}</Text>
             <Pressable style={styles.retryBtn} onPress={requestLoad}>
               <Text style={styles.retryText}>Retry</Text>
@@ -181,7 +182,7 @@ export default function PdfViewerScreen({ title, fileUrl, nav }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   root: {
     flex: 1,
     backgroundColor: '#525659',

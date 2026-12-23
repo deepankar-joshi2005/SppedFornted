@@ -8,7 +8,6 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -32,6 +31,7 @@ import {
 import { getStreakDays } from '../services/dashboard.service';
 import { downloadAndSharePdf } from '../utils/pdfDownload';
 import { ERROR, MUTED, NAVY } from '../theme/colors';
+import { fg, themedStyles } from '../theme/theme';
 
 type Props = {
   token: string;
@@ -181,11 +181,11 @@ export default function EbooksScreen({ token, nav }: Props) {
       {/* Header */}
       <View style={styles.headerRow}>
         <Pressable style={styles.iconBtn} onPress={nav.pop} hitSlop={8}>
-          <Ionicons name="chevron-back" size={22} color="#1E1E1E" />
+          <Ionicons name="chevron-back" size={22} color={fg('#1E1E1E')} />
         </Pressable>
 
         <View style={styles.headerLogoWrap}>
-          <Ionicons name="book" size={18} color="#FDE68A" />
+          <Ionicons name="book" size={18} color={fg('#FDE68A')} />
         </View>
 
         <Text style={styles.headerTitle}>E-Books</Text>
@@ -196,7 +196,7 @@ export default function EbooksScreen({ token, nav }: Props) {
         style={styles.mainScroll}
         contentContainerStyle={styles.scrollContent}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={NAVY} />
+          <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={fg(NAVY)} />
         }
       >
         {/* Top Stats Banner */}
@@ -235,14 +235,14 @@ export default function EbooksScreen({ token, nav }: Props) {
             onPress={() => setHowItWorksVisible(true)}
             hitSlop={8}
           >
-            <Ionicons name="information-circle-outline" size={16} color="#64748B" />
+            <Ionicons name="information-circle-outline" size={16} color={fg('#64748B')} />
             <Text style={styles.howItWorksText}>How it works</Text>
           </Pressable>
         </View>
 
         {loading && !ebooks && (
           <View style={styles.loadingBox}>
-            <ActivityIndicator color={NAVY} size="large" />
+            <ActivityIndicator color={fg(NAVY)} size="large" />
           </View>
         )}
 
@@ -254,7 +254,7 @@ export default function EbooksScreen({ token, nav }: Props) {
 
         {ebooks?.length === 0 && (
           <View style={styles.emptyBox}>
-            <Ionicons name="library-outline" size={30} color={MUTED} />
+            <Ionicons name="library-outline" size={30} color={fg(MUTED)} />
             <Text style={styles.emptyText}>No e-books available yet.</Text>
           </View>
         )}
@@ -277,7 +277,7 @@ export default function EbooksScreen({ token, nav }: Props) {
                   />
                 ) : (
                   <View style={styles.bookCoverPlaceholder}>
-                    <Ionicons name="book" size={28} color={NAVY} />
+                    <Ionicons name="book" size={28} color={fg(NAVY)} />
                   </View>
                 )}
                 {item.isNew && !item.isLocked && (
@@ -300,7 +300,7 @@ export default function EbooksScreen({ token, nav }: Props) {
                 </Text>
 
                 <View style={styles.attemptedRow}>
-                  <Ionicons name="people" size={12} color="#64748B" />
+                  <Ionicons name="people" size={12} color={fg('#64748B')} />
                   <Text style={styles.attemptedText}>{readsNum} Reads • PDF</Text>
                 </View>
 
@@ -314,11 +314,11 @@ export default function EbooksScreen({ token, nav }: Props) {
                         disabled={demoLoadingId === item.id}
                       >
                         {demoLoadingId === item.id ? (
-                          <ActivityIndicator size="small" color={NAVY} />
+                          <ActivityIndicator size="small" color={fg(NAVY)} />
                         ) : (
                           <>
                             <Text style={styles.actionPillTextDemo}>View Demo</Text>
-                            <Ionicons name="eye-outline" size={12} color={NAVY} />
+                            <Ionicons name="eye-outline" size={12} color={fg(NAVY)} />
                           </>
                         )}
                       </Pressable>
@@ -327,7 +327,7 @@ export default function EbooksScreen({ token, nav }: Props) {
                         onPress={() => handleOpen(item)}
                       >
                         <Text style={styles.actionPillTextLocked}>Unlock Now</Text>
-                        <Ionicons name="lock-closed" size={12} color="#92400E" />
+                        <Ionicons name="lock-closed" size={12} color={fg('#92400E')} />
                       </Pressable>
                     </View>
                   ) : (
@@ -339,12 +339,12 @@ export default function EbooksScreen({ token, nav }: Props) {
                         hitSlop={6}
                       >
                         {downloadingId === item.id ? (
-                          <ActivityIndicator size="small" color={NAVY} />
+                          <ActivityIndicator size="small" color={fg(NAVY)} />
                         ) : (
                           <Ionicons
                             name={item.isDownloaded ? 'checkmark-circle' : 'download-outline'}
                             size={16}
-                            color={item.isDownloaded ? '#166534' : NAVY}
+                            color={fg(item.isDownloaded ? '#166534' : NAVY)}
                           />
                         )}
                       </Pressable>
@@ -353,7 +353,7 @@ export default function EbooksScreen({ token, nav }: Props) {
                         onPress={() => handleOpen(item)}
                       >
                         <Text style={styles.actionPillTextOpen}>Read Now</Text>
-                        <Ionicons name="chevron-forward" size={12} color="#1E1E1E" />
+                        <Ionicons name="chevron-forward" size={12} color={fg('#1E1E1E')} />
                       </Pressable>
                     </View>
                   )}
@@ -371,7 +371,7 @@ export default function EbooksScreen({ token, nav }: Props) {
             <View style={styles.infoModalHeader}>
               <Text style={styles.infoModalTitle}>About E-Books Library</Text>
               <Pressable onPress={() => setHowItWorksVisible(false)} hitSlop={8}>
-                <Ionicons name="close" size={22} color="#1E1E1E" />
+                <Ionicons name="close" size={22} color={fg('#1E1E1E')} />
               </Pressable>
             </View>
 
@@ -421,6 +421,11 @@ export default function EbooksScreen({ token, nav }: Props) {
 
       <RazorpayCheckoutModal
         visible={razorpayVisible}
+        token={token}
+        onQrPaid={() => {
+          setRazorpayVisible(false);
+          load(true);
+        }}
         orderData={razorpayOrder}
         onSuccess={handleRazorpaySuccess}
         onCancel={() => setRazorpayVisible(false)}
@@ -433,7 +438,7 @@ export default function EbooksScreen({ token, nav }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   root: {
     flex: 1,
     backgroundColor: '#FAF6F0',

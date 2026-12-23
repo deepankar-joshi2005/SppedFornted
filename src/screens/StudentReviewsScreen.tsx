@@ -6,7 +6,6 @@ import {
   Image,
   Pressable,
   RefreshControl,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -15,6 +14,7 @@ import { resolveAssetUrl } from '../config/api';
 import { Nav } from '../navigation/types';
 import { getDashboard, SuccessStoryItem } from '../services/dashboard.service';
 import { MUTED, NAVY, SOFT_SHADOW } from '../theme/colors';
+import { fg, themedStyles } from '../theme/theme';
 
 type Props = {
   token: string;
@@ -92,33 +92,33 @@ export default function StudentReviewsScreen({ token, nav }: Props) {
       {/* Top Navigation Header */}
       <View style={styles.headerRow}>
         <Pressable onPress={() => nav.pop()} style={styles.backBtn}>
-          <Ionicons name="chevron-back" size={24} color={NAVY} />
+          <Ionicons name="chevron-back" size={24} color={fg(NAVY)} />
         </Pressable>
         <Text style={styles.headerTitle}>Student Reviews</Text>
         <View style={{ width: 32 }} />
       </View>
 
       {loading ? (
-        <ActivityIndicator size="large" color={NAVY} style={{ marginTop: 40 }} />
+        <ActivityIndicator size="large" color={fg(NAVY)} style={{ marginTop: 40 }} />
       ) : (
         <FlatList
           data={stories}
           keyExtractor={(item) => item.id}
           contentContainerStyle={styles.listContent}
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={NAVY} />
+            <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={fg(NAVY)} />
           }
           ListHeaderComponent={
             <View style={styles.subHeaderCard}>
               <Text style={styles.communitySubText}>SUCCESS STORIES FROM OUR COMMUNITY</Text>
               <View style={styles.championsRow}>
-                <Ionicons name="ribbon-outline" size={28} color="#CA8A04" style={styles.laurelIcon} />
+                <Ionicons name="ribbon-outline" size={28} color={fg('#CA8A04')} style={styles.laurelIcon} />
                 <View style={styles.titleWrap}>
                   <Text style={styles.championsTitleMain}>
                     Our Success <Text style={styles.championsPurple}>Champions</Text>
                   </Text>
                 </View>
-                <Ionicons name="ribbon-outline" size={28} color="#CA8A04" style={styles.laurelIcon} />
+                <Ionicons name="ribbon-outline" size={28} color={fg('#CA8A04')} style={styles.laurelIcon} />
               </View>
               <Text style={styles.subTitleDescription}>
                 Discover how Speed Education helped students crack their exams
@@ -149,7 +149,7 @@ export default function StudentReviewsScreen({ token, nav }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   root: { flex: 1, backgroundColor: '#FFFFFF' },
   headerRow: {
     flexDirection: 'row',

@@ -19,8 +19,10 @@ import {
 } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import BannerImage, { BANNER_ASPECT_RATIO } from '../components/BannerImage';
 import NotificationBell from '../components/NotificationBell';
 import SideDrawer from '../components/SideDrawer';
+import ThemeToggle from '../components/ThemeToggle';
 import SubscriptionShutterAd, { ShutterVariant } from '../components/SubscriptionShutterAd';
 import { resolveAssetUrl } from '../config/api';
 import { Nav } from '../navigation/types';
@@ -41,8 +43,14 @@ import { getUpcomingMocks, UpcomingMockItem } from '../services/upcomingMock.ser
 import { useLanguage } from '../context/LanguageContext';
 import { getSocialPlatformMeta } from '../utils/socialPlatforms';
 import { CARD_SHADOW, GOLD, GOLD_TINT, MUTED, NAVY, SOFT_SHADOW } from '../theme/colors';
+import { DARK, bg, fg, isDark, themedStyles } from '../theme/theme';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
+
+// One slider page spans the content width; on tablets the 16:9 card itself is
+// capped so a banner never grows taller than the screen.
+const BANNER_PAGE_WIDTH = SCREEN_WIDTH - 36;
+const BANNER_CARD_WIDTH = Math.min(BANNER_PAGE_WIDTH, 420);
 
 // Height of the slide-down "Meet the Minds" admin panel — keep this in sync
 // with the translateY outputRange below so the panel fully hides when closed.
@@ -579,16 +587,17 @@ export default function HomeScreen({ user, token, nav, onLogout }: Props) {
         <View style={styles.headerRow}>
           <View style={styles.headerLeft}>
             <Pressable style={styles.menuBtn} onPress={() => setDrawerOpen(true)} hitSlop={8}>
-              <Ionicons name="menu" size={24} color={NAVY} />
+              <Ionicons name="menu" size={24} color={fg(NAVY)} />
             </Pressable>
-            <View>
-              <Text style={styles.welcomeText}>{t('welcome_back', 'Welcome back,')}</Text>
-              <Text style={styles.helloText}>
+            <View style={{ flexShrink: 1 }}>
+              <Text style={styles.welcomeText} numberOfLines={1}>{t('welcome_back', 'Welcome back,')}</Text>
+              <Text style={styles.helloText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
                 {t('hello', 'Hello,')} {firstName} 👋
               </Text>
             </View>
           </View>
           <View style={styles.headerActions}>
+            <ThemeToggle />
             <NotificationBell token={token} onPress={() => nav.push({ name: 'notifications' })} />
             <Pressable style={styles.avatar} onPress={() => nav.resetToTab('profile')}>
               {user.profileImage ? (
@@ -623,7 +632,7 @@ export default function HomeScreen({ user, token, nav, onLogout }: Props) {
         >
           <View style={styles.teacherSectionContainer}>
             <LinearGradient
-              colors={['#E4F7FB', '#D3F0E8']}
+              colors={isDark() ? ['#1B2740', '#22365A'] : ['#E4F7FB', '#D3F0E8']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={StyleSheet.absoluteFill}
@@ -642,7 +651,7 @@ export default function HomeScreen({ user, token, nav, onLogout }: Props) {
                     cx={6 + col * 11}
                     cy={6 + row * 12}
                     r={1.6}
-                    fill="#16315C"
+                    fill={fg('#16315C')}
                     opacity={0.14}
                   />
                 ))
@@ -663,7 +672,7 @@ export default function HomeScreen({ user, token, nav, onLogout }: Props) {
                       style={[
                         styles.avatarStackItem,
                         {
-                          backgroundColor: avatar.bg,
+                          backgroundColor: bg(avatar.bg),
                           marginLeft: idx === 0 ? 0 : -9,
                           zIndex: VISION_TEAM_AVATARS.length - idx,
                         },
@@ -685,7 +694,7 @@ export default function HomeScreen({ user, token, nav, onLogout }: Props) {
                     />
                   ) : (
                     <View style={styles.adminImagePlaceholder}>
-                      <Ionicons name="person" size={24} color={NAVY} />
+                      <Ionicons name="person" size={24} color={fg(NAVY)} />
                     </View>
                   )}
                 </View>
@@ -701,7 +710,7 @@ export default function HomeScreen({ user, token, nav, onLogout }: Props) {
                     <View style={styles.offerCheckBox}>
                       <Ionicons name="checkmark" size={9} color="#FFFFFF" />
                     </View>
-                    <Ionicons name={item.icon} size={12} color={item.color} style={styles.offerIcon} />
+                    <Ionicons name={item.icon} size={12} color={fg(item.color)} style={styles.offerIcon} />
                     <Text style={styles.offerLabel}>{item.label}</Text>
                   </View>
                 ))}
@@ -717,7 +726,7 @@ export default function HomeScreen({ user, token, nav, onLogout }: Props) {
                     return (
                       <Pressable
                         key={item.id}
-                        style={[styles.connectPillBtn, { backgroundColor: meta.color }]}
+                        style={[styles.connectPillBtn, { backgroundColor: bg(meta.color) }]}
                         onPress={() => handleOpenSocialLink(item.link)}
                       >
                         <Ionicons name={meta.icon} size={12} color="#FFFFFF" />
@@ -730,7 +739,7 @@ export default function HomeScreen({ user, token, nav, onLogout }: Props) {
             )}
 
             <Pressable style={styles.closePanelBtn} onPress={snapClose}>
-              <Ionicons name="chevron-up" size={16} color={NAVY} />
+              <Ionicons name="chevron-up" size={16} color={fg(NAVY)} />
               <Text style={styles.closePanelText}>Close</Text>
             </Pressable>
           </View>
@@ -767,7 +776,7 @@ export default function HomeScreen({ user, token, nav, onLogout }: Props) {
       >
         {loading && !data && (
           <View style={styles.loadingBox}>
-            <ActivityIndicator color={NAVY} size="large" />
+            <ActivityIndicator color={fg(NAVY)} size="large" />
           </View>
         )}
 
@@ -790,18 +799,20 @@ export default function HomeScreen({ user, token, nav, onLogout }: Props) {
               pagingEnabled
               showsHorizontalScrollIndicator={false}
               keyExtractor={(item) => item.id}
+              getItemLayout={(_data, index) => ({
+                length: BANNER_PAGE_WIDTH,
+                offset: BANNER_PAGE_WIDTH * index,
+                index,
+              })}
               onMomentumScrollEnd={(e) => {
-                const index = Math.round(e.nativeEvent.contentOffset.x / (SCREEN_WIDTH - 36));
+                const index = Math.round(e.nativeEvent.contentOffset.x / BANNER_PAGE_WIDTH);
                 setActiveBannerIndex(index);
               }}
               renderItem={({ item }) => (
+                <View style={styles.bannerPage}>
                 <Pressable style={styles.bannerCardContainer} onPress={() => handleBannerPress(item)}>
                   {item.imageUrl ? (
-                    <Image
-                      source={{ uri: resolveAssetUrl(item.imageUrl) }}
-                      style={styles.bannerImage}
-                      resizeMode="cover"
-                    />
+                    <BannerImage imageUrl={item.imageUrl} />
                   ) : (
                     <View style={styles.bannerGradientCard}>
                       <View style={styles.bannerBadgeRow}>
@@ -832,6 +843,7 @@ export default function HomeScreen({ user, token, nav, onLogout }: Props) {
                     </View>
                   )}
                 </Pressable>
+                </View>
               )}
             />
             {/* Banner Indicators */}
@@ -850,7 +862,12 @@ export default function HomeScreen({ user, token, nav, onLogout }: Props) {
         )}
 
         {/* Quick Test Types Grid */}
-        <View style={styles.quickGridCard}>
+        <LinearGradient
+          colors={isDark() ? ['#1B2740', '#151F32'] : ['#FFFFFF', '#FFF9EA', '#FDF0CF']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.quickGridCard}
+        >
           <View style={styles.quickGridRow}>
             {QUICK_GRID_ITEMS.slice(0, 4).map((item) => {
               const badgeText = item.id === 'ebook' && hasNewEbooks ? 'NEW' : undefined;
@@ -862,12 +879,12 @@ export default function HomeScreen({ user, token, nav, onLogout }: Props) {
                   onPress={() => handleGridPress(item.id)}
                 >
                   {badgeText && (
-                    <View style={[styles.gridBadge, { backgroundColor: badgeBg }]}>
+                    <View style={[styles.gridBadge, { backgroundColor: bg(badgeBg) }]}>
                       <Text style={styles.gridBadgeText}>{badgeText}</Text>
                     </View>
                   )}
-                  <View style={[styles.gridIconBox, { backgroundColor: item.bg }]}>
-                    <Ionicons name={item.icon as any} size={22} color={item.color} />
+                  <View style={[styles.gridIconBox, { backgroundColor: bg(item.bg) }]}>
+                    <Ionicons name={item.icon as any} size={22} color={fg(item.color)} />
                   </View>
                   <Text style={styles.gridItemLabel}>{item.title}</Text>
                 </Pressable>
@@ -890,19 +907,19 @@ export default function HomeScreen({ user, token, nav, onLogout }: Props) {
                   onPress={() => handleGridPress(item.id)}
                 >
                   {resolvedBadgeText && (
-                    <View style={[styles.gridBadge, { backgroundColor: resolvedBadgeBg }]}>
+                    <View style={[styles.gridBadge, { backgroundColor: bg(resolvedBadgeBg) }]}>
                       <Text style={styles.gridBadgeText}>{resolvedBadgeText}</Text>
                     </View>
                   )}
-                  <View style={[styles.gridIconBox, { backgroundColor: item.bg }]}>
-                    <Ionicons name={item.icon as any} size={22} color={item.color} />
+                  <View style={[styles.gridIconBox, { backgroundColor: bg(item.bg) }]}>
+                    <Ionicons name={item.icon as any} size={22} color={fg(item.color)} />
                   </View>
                   <Text style={styles.gridItemLabel}>{item.title}</Text>
                 </Pressable>
               );
             })}
           </View>
-        </View>
+        </LinearGradient>
 
         {/* Live Mock Test Section */}
         {liveMocksList.length > 0 && (
@@ -946,7 +963,7 @@ export default function HomeScreen({ user, token, nav, onLogout }: Props) {
                       <View style={styles.liveMockHeaderRow}>
                         <Text style={styles.liveMockTitle} numberOfLines={2}>{item.title}</Text>
                         <View style={styles.lmCalendarIconWrap}>
-                          <Ionicons name="calendar" size={22} color="#E86B3E" />
+                          <Ionicons name="calendar" size={22} color={fg('#E86B3E')} />
                         </View>
                       </View>
 
@@ -962,12 +979,12 @@ export default function HomeScreen({ user, token, nav, onLogout }: Props) {
                           <Text style={styles.lmStatSub}>Ques</Text>
                         </View>
                         <View style={styles.lmStatGroup}>
-                          <Ionicons name="time-outline" size={13} color={MUTED} style={{ marginBottom: 1 }} />
+                          <Ionicons name="time-outline" size={13} color={fg(MUTED)} style={{ marginBottom: 1 }} />
                           <Text style={styles.lmStatMain}>{item.durationMinutes} mins</Text>
                           <Text style={styles.lmStatSub}>Mins</Text>
                         </View>
                         <View style={styles.lmStatGroup}>
-                          <Ionicons name="person-outline" size={13} color={MUTED} style={{ marginBottom: 1 }} />
+                          <Ionicons name="person-outline" size={13} color={fg(MUTED)} style={{ marginBottom: 1 }} />
                           <Text style={styles.lmStatMain}>{item.totalMarks}</Text>
                           <Text style={styles.lmStatSub}>Marks</Text>
                         </View>
@@ -988,8 +1005,8 @@ export default function HomeScreen({ user, token, nav, onLogout }: Props) {
                           </View>
                         ) : (
                           <View style={styles.lmLiveNowWrap}>
-                            <Ionicons name="calendar-outline" size={13} color="#E86B3E" />
-                            <Text style={[styles.lmLiveNowText, { color: '#E86B3E' }]}>UPCOMING</Text>
+                            <Ionicons name="calendar-outline" size={13} color={fg('#E86B3E')} />
+                            <Text style={[styles.lmLiveNowText, { color: fg('#E86B3E') }]}>UPCOMING</Text>
                           </View>
                         )}
                         <Pressable
@@ -1046,9 +1063,9 @@ export default function HomeScreen({ user, token, nav, onLogout }: Props) {
                               onPress={() => nav.push({ name: 'categories' })}
                             >
                               <View
-                                style={[styles.trendingIconCircle, { backgroundColor: '#F0F2F5' }]}
+                                style={[styles.trendingIconCircle, { backgroundColor: bg('#F0F2F5') }]}
                               >
-                                <Ionicons name="chevron-forward" size={20} color={NAVY} />
+                                <Ionicons name="chevron-forward" size={20} color={fg(NAVY)} />
                               </View>
                               <Text style={styles.trendingShowAllLabel}>Show All</Text>
                             </Pressable>
@@ -1080,7 +1097,7 @@ export default function HomeScreen({ user, token, nav, onLogout }: Props) {
                               </View>
                             ) : (
                               <View style={styles.trendingIconCircle}>
-                                <Ionicons name={iconName as any} size={22} color={iconColor} />
+                                <Ionicons name={iconName as any} size={22} color={fg(iconColor)} />
                               </View>
                             )}
                             <Text style={styles.trendingLabel} numberOfLines={2}>
@@ -1103,8 +1120,8 @@ export default function HomeScreen({ user, token, nav, onLogout }: Props) {
             <View style={styles.sectionHeaderRow}>
               <View style={styles.sectionTitleWithAccent}>
                 <View style={styles.blueAccentBar} />
-                <View style={[styles.freeBadgePill, { backgroundColor: '#EEF2FF' }]}>
-                  <Text style={[styles.freeBadgeText, { color: '#4F46E5' }]}>SOON</Text>
+                <View style={[styles.freeBadgePill, { backgroundColor: bg('#EEF2FF') }]}>
+                  <Text style={[styles.freeBadgeText, { color: fg('#4F46E5') }]}>SOON</Text>
                 </View>
                 <Text style={styles.sectionTitleText}>Upcoming Mocks</Text>
               </View>
@@ -1134,13 +1151,13 @@ export default function HomeScreen({ user, token, nav, onLogout }: Props) {
                     <View style={styles.liveMockCard}>
                       <View style={styles.liveMockHeaderRow}>
                         <Text style={styles.liveMockTitle}>{item.testTitle}</Text>
-                        <View style={[styles.liveBadge, { backgroundColor: '#4F46E5' }]}>
+                        <View style={[styles.liveBadge, { backgroundColor: bg('#4F46E5') }]}>
                           <Text style={styles.liveBadgeText}>SOON</Text>
                         </View>
                       </View>
 
-                      <View style={[styles.liveMockSubPill, { backgroundColor: '#EEF2FF' }]}>
-                        <Text style={[styles.liveMockSubPillText, { color: '#4F46E5' }]}>
+                      <View style={[styles.liveMockSubPill, { backgroundColor: bg('#EEF2FF') }]}>
+                        <Text style={[styles.liveMockSubPillText, { color: fg('#4F46E5') }]}>
                           • {item.seriesTitle || item.category}
                         </Text>
                       </View>
@@ -1162,7 +1179,7 @@ export default function HomeScreen({ user, token, nav, onLogout }: Props) {
                         </View>
 
                         <View style={styles.upcomingDateBox}>
-                          <Ionicons name="calendar-outline" size={13} color="#4F46E5" />
+                          <Ionicons name="calendar-outline" size={13} color={fg('#4F46E5')} />
                           <Text style={styles.upcomingDateText}>{dateStr}</Text>
                           {!!timeStr && <Text style={styles.upcomingTimeText}>{timeStr}</Text>}
                         </View>
@@ -1441,7 +1458,7 @@ export default function HomeScreen({ user, token, nav, onLogout }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   root: {
     flex: 1,
     backgroundColor: '#F5F6FA',
@@ -1518,7 +1535,7 @@ const styles = StyleSheet.create({
   headerActions: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 4,
   },
   welcomeText: {
     fontSize: 13,
@@ -1781,16 +1798,16 @@ const styles = StyleSheet.create({
   bannersSection: {
     marginTop: 6,
   },
+  bannerPage: {
+    width: BANNER_PAGE_WIDTH,
+    alignItems: 'center',
+  },
   bannerCardContainer: {
-    width: SCREEN_WIDTH - 36,
-    height: 140,
+    width: BANNER_CARD_WIDTH,
+    aspectRatio: BANNER_ASPECT_RATIO,
     borderRadius: 16,
     overflow: 'hidden',
     ...CARD_SHADOW,
-  },
-  bannerImage: {
-    width: '100%',
-    height: '100%',
   },
   bannerGradientCard: {
     width: '100%',
@@ -1882,8 +1899,9 @@ const styles = StyleSheet.create({
     width: 28,
   },
   quickGridCard: {
-    backgroundColor: '#E8F5E9',
-    borderRadius: 16,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: '#F3E2B8',
     padding: 14,
     marginTop: 18,
     gap: 14,
@@ -2436,4 +2454,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '800',
   },
+}, {
+  // Neutral, so each exam icon keeps its own color.
+  trendingIconCircle: { backgroundColor: DARK.raised },
 });

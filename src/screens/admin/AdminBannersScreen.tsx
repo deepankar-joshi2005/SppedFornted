@@ -1,11 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
-import * as ImagePicker from 'expo-image-picker';
 import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
   FlatList,
-  Image,
   Modal,
   Pressable,
   ScrollView,
@@ -15,7 +13,8 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { resolveAssetUrl } from '../../config/api';
+import BannerImage, { BANNER_ASPECT_RATIO } from '../../components/BannerImage';
+import ImagePickerBox from '../../components/admin/ImagePickerBox';
 import { AdminNav } from '../../navigation/adminTypes';
 import {
   getAdminBanners,
@@ -23,7 +22,6 @@ import {
   updateAdminBanner,
   deleteAdminBanner,
 } from '../../services/banner.service';
-import { uploadImage } from '../../services/admin/upload.service';
 import { getCategories } from '../../services/admin/categories.service';
 import { BannerItem } from '../../services/dashboard.service';
 import { NAVY, MUTED, SOFT_SHADOW } from '../../theme/colors';
@@ -66,39 +64,6 @@ export default function AdminBannersScreen({ token, nav }: Props) {
       .then((cats) => setCategoryNames(cats.filter((c) => c.isActive).map((c) => c.name)))
       .catch(() => {});
   }, [token]);
-
-  const handlePickImage = async () => {
-    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!perm.granted) {
-      Alert.alert('Permission required', 'Please allow access to your photo library.');
-      return;
-    }
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      quality: 0.85,
-      allowsEditing: true,
-    });
-    if (result.canceled || !result.assets[0]) return;
-    const asset = result.assets[0];
-    const ext = asset.uri.split('.').pop()?.toLowerCase() ?? 'jpg';
-    if (!['jpg', 'jpeg', 'png'].includes(ext)) {
-      Alert.alert('Invalid format', 'Only JPG, JPEG and PNG are allowed.');
-      return;
-    }
-    setUploading(true);
-    try {
-      const url = await uploadImage(token, {
-        uri: asset.uri,
-        name: asset.fileName ?? `banner_${Date.now()}.${ext}`,
-        mimeType: asset.mimeType ?? 'image/jpeg',
-      });
-      setImageUrl(url);
-    } catch (err) {
-      Alert.alert('Upload failed', err instanceof Error ? err.message : 'Upload failed');
-    } finally {
-      setUploading(false);
-    }
-  };
 
   const handleOpenAdd = () => {
     setEditingBanner(null);
@@ -172,11 +137,7 @@ export default function AdminBannersScreen({ token, nav }: Props) {
           renderItem={({ item }) => (
             <View style={styles.bannerCard}>
               {!!item.imageUrl && (
-                <Image
-                  source={{ uri: resolveAssetUrl(item.imageUrl) }}
-                  style={styles.bannerThumb}
-                  resizeMode="cover"
-                />
+                <BannerImage imageUrl={item.imageUrl} style={styles.bannerThumb} />
               )}
               <View style={styles.bannerInfo}>
                 <Text style={styles.bannerTitleText}>{item.title || 'Untitled Banner'}</Text>
@@ -207,24 +168,21 @@ export default function AdminBannersScreen({ token, nav }: Props) {
             <ScrollView style={{ width: '100%' }}>
 
               {/* Image Picker */}
-              <Text style={styles.inputLabel}>Banner Image</Text>
-              <Pressable style={styles.imagePicker} onPress={handlePickImage} disabled={uploading}>
-                {uploading ? (
-                  <ActivityIndicator color={NAVY} />
-                ) : imageUrl ? (
-                  <Image source={{ uri: resolveAssetUrl(imageUrl) }} style={styles.imagePreview} resizeMode="cover" />
-                ) : (
-                  <View style={styles.imagePlaceholder}>
-                    <Ionicons name="image-outline" size={32} color={MUTED} />
-                    <Text style={styles.imagePlaceholderText}>Tap to upload JPG / PNG</Text>
-                  </View>
-                )}
-              </Pressable>
-              {!!imageUrl && (
-                <Pressable onPress={() => setImageUrl('')} style={styles.removeImgBtn}>
-                  <Text style={styles.removeImgText}>Remove Image</Text>
-                </Pressable>
-              )}
+              <Text style={styles.inputLabel}>Banner Image (16:9)</Text>
+              <Text style={styles.inputHint}>
+                Crop to 16:9 landscape (1280 × 720 px). Students see the banner exactly as previewed here.
+              </Text>
+              <View style={styles.imagePickerWrap}>
+                <ImagePickerBox
+                  token={token}
+                  label="Upload Banner"
+                  value={imageUrl || null}
+                  onChange={(url) => setImageUrl(url ?? '')}
+                  aspectRatio={BANNER_ASPECT_RATIO}
+                  renderPreview={(url) => <BannerImage imageUrl={url} />}
+                  onUploadingChange={setUploading}
+                />
+              </View>
 
               <Text style={styles.inputLabel}>Category *</Text>
               <Text style={styles.inputHint}>
@@ -287,7 +245,7 @@ const styles = StyleSheet.create({
   listContent: { padding: 16 },
   emptyText: { textAlign: 'center', color: MUTED, marginTop: 40 },
   bannerCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFF', padding: 12, borderRadius: 14, marginBottom: 12, ...SOFT_SHADOW },
-  bannerThumb: { width: 64, height: 44, borderRadius: 8, marginRight: 12 },
+  bannerThumb: { width: 104, borderRadius: 8, marginRight: 12 },
   bannerInfo: { flex: 1, marginRight: 8 },
   bannerTitleText: { fontSize: 14, fontWeight: '800', color: NAVY },
   bannerSubtitleText: { fontSize: 12, color: MUTED, marginTop: 2 },
@@ -321,12 +279,7 @@ const styles = StyleSheet.create({
   pillText: { fontSize: 12.5, fontWeight: '600', color: MUTED },
   pillTextActive: { color: '#FFFFFF' },
   noCategoriesText: { fontSize: 12, color: '#DC2626' },
-  imagePicker: { width: '100%', height: 160, borderRadius: 12, borderWidth: 2, borderColor: '#CBD5E1', borderStyle: 'dashed', overflow: 'hidden', backgroundColor: '#F8FAFC' },
-  imagePreview: { width: '100%', height: '100%' },
-  imagePlaceholder: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8 },
-  imagePlaceholderText: { fontSize: 13, color: MUTED },
-  removeImgBtn: { alignSelf: 'flex-end', marginTop: 4 },
-  removeImgText: { fontSize: 12, color: '#DC2626', fontWeight: '700' },
+  imagePickerWrap: { width: 280, maxWidth: '100%', alignSelf: 'center' },
   modalActions: { flexDirection: 'row', justifyContent: 'flex-end', width: '100%', marginTop: 16, gap: 10 },
   btn: { paddingHorizontal: 18, paddingVertical: 10, borderRadius: 10 },
   cancelBtn: { backgroundColor: '#E2E8F0' },

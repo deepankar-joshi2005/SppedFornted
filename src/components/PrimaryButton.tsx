@@ -1,5 +1,6 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, Pressable, Text } from 'react-native';
 import { NAVY } from '../theme/colors';
+import { themedStyles } from '../theme/theme';
 
 type Props = {
   label: string;
@@ -20,7 +21,7 @@ export default function PrimaryButton({ label, onPress, loading, disabled }: Pro
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   btn: {
     backgroundColor: NAVY,
     borderRadius: 30,

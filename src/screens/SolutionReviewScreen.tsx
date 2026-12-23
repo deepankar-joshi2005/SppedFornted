@@ -8,7 +8,6 @@ import {
   ListRenderItemInfo,
   Pressable,
   ScrollView,
-  StyleSheet,
   Text,
   View,
   ViewToken,
@@ -25,6 +24,7 @@ import {
   TranslatedQuestionResult,
 } from '../services/translate.service';
 import { ERROR, GOLD, MUTED, NAVY } from '../theme/colors';
+import { bg, fg, themedStyles } from '../theme/theme';
 
 type Props = {
   token: string;
@@ -145,7 +145,7 @@ export default function SolutionReviewScreen({ token, attemptId, nav }: Props) {
           <Text
             style={[
               styles.statusText,
-              { color: q.isCorrect === null ? MUTED : q.isCorrect ? '#2E9E5B' : ERROR },
+              { color: fg(q.isCorrect === null ? MUTED : q.isCorrect ? '#2E9E5B' : ERROR) },
             ]}
           >
             {q.isCorrect === null
@@ -169,7 +169,7 @@ export default function SolutionReviewScreen({ token, attemptId, nav }: Props) {
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       <View style={styles.headerRow}>
         <Pressable style={styles.iconBtn} onPress={nav.pop} hitSlop={8}>
-          <Ionicons name="chevron-back" size={22} color={NAVY} />
+          <Ionicons name="chevron-back" size={22} color={fg(NAVY)} />
         </Pressable>
         <View style={styles.headerTitleWrap}>
           <Text style={styles.headerTitle}>Solution Review</Text>
@@ -214,7 +214,7 @@ export default function SolutionReviewScreen({ token, attemptId, nav }: Props) {
 
       {loading && (
         <View style={styles.loadingBox}>
-          <ActivityIndicator color={NAVY} size="large" />
+          <ActivityIndicator color={fg(NAVY)} size="large" />
         </View>
       )}
 
@@ -230,7 +230,7 @@ export default function SolutionReviewScreen({ token, attemptId, nav }: Props) {
           <FilterStat
             label="Total"
             value={counts.total}
-            color={NAVY}
+            color={fg(NAVY)}
             active={statusFilter === 'all'}
             onPress={() => setStatusFilter('all')}
           />
@@ -238,7 +238,7 @@ export default function SolutionReviewScreen({ token, attemptId, nav }: Props) {
           <FilterStat
             label="Correct"
             value={counts.correct}
-            color={GREEN}
+            color={fg(GREEN)}
             active={statusFilter === 'correct'}
             onPress={() => setStatusFilter('correct')}
           />
@@ -246,7 +246,7 @@ export default function SolutionReviewScreen({ token, attemptId, nav }: Props) {
           <FilterStat
             label="Incorrect"
             value={counts.wrong}
-            color={ERROR}
+            color={fg(ERROR)}
             active={statusFilter === 'wrong'}
             onPress={() => setStatusFilter('wrong')}
           />
@@ -254,7 +254,7 @@ export default function SolutionReviewScreen({ token, attemptId, nav }: Props) {
           <FilterStat
             label="Left"
             value={counts.skipped}
-            color={MUTED}
+            color={fg(MUTED)}
             active={statusFilter === 'skipped'}
             onPress={() => setStatusFilter('skipped')}
           />
@@ -262,7 +262,7 @@ export default function SolutionReviewScreen({ token, attemptId, nav }: Props) {
             <>
               <View style={styles.summaryDivider} />
               <View style={styles.summaryItem}>
-                <Text style={[styles.summaryValue, { color: GOLD }]}>{scorePercent}%</Text>
+                <Text style={[styles.summaryValue, { color: fg(GOLD) }]}>{scorePercent}%</Text>
                 <Text style={styles.summaryLabel}>Score</Text>
                 <View style={styles.summaryUnderline} />
               </View>
@@ -346,7 +346,7 @@ export default function SolutionReviewScreen({ token, attemptId, nav }: Props) {
               <Ionicons
                 name="chevron-back"
                 size={18}
-                color={currentIndex === 0 ? MUTED : '#FFFFFF'}
+                color={fg(currentIndex === 0 ? MUTED : '#FFFFFF')}
               />
               <Text style={[styles.navBtnText, currentIndex === 0 && styles.navBtnTextDisabled]}>
                 Previous
@@ -373,7 +373,7 @@ export default function SolutionReviewScreen({ token, attemptId, nav }: Props) {
               <Ionicons
                 name="chevron-forward"
                 size={18}
-                color={currentIndex === visibleCount - 1 ? MUTED : '#FFFFFF'}
+                color={fg(currentIndex === visibleCount - 1 ? MUTED : '#FFFFFF')}
               />
             </Pressable>
           </View>
@@ -400,7 +400,7 @@ function FilterStat({
     <Pressable style={styles.summaryItem} onPress={onPress} hitSlop={6}>
       <Text style={[styles.summaryValue, { color }]}>{value}</Text>
       <Text style={[styles.summaryLabel, active && { color, fontWeight: '800' }]}>{label}</Text>
-      <View style={[styles.summaryUnderline, active && { backgroundColor: color }]} />
+      <View style={[styles.summaryUnderline, active && { backgroundColor: bg(color) }]} />
     </Pressable>
   );
 }
@@ -496,15 +496,15 @@ function QuestionBlock({
                   <Text
                     style={[
                       styles.optionAnnotation,
-                      { color: isCorrectOption ? '#2E9E5B' : ERROR },
+                      { color: fg(isCorrectOption ? '#2E9E5B' : ERROR) },
                     ]}
                   >
                     {isCorrectOption ? '(Correct Answer)' : '(Your Answer)'}
                   </Text>
                 )}
               </View>
-              {isCorrectOption && <Ionicons name="checkmark-circle" size={18} color="#2E9E5B" />}
-              {showWrong && <Ionicons name="close-circle" size={18} color={ERROR} />}
+              {isCorrectOption && <Ionicons name="checkmark-circle" size={18} color={fg('#2E9E5B')} />}
+              {showWrong && <Ionicons name="close-circle" size={18} color={fg(ERROR)} />}
             </View>
           );
         })}
@@ -529,7 +529,7 @@ function QuestionBlock({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   root: {
     flex: 1,
     backgroundColor: '#F5F4EF',
@@ -862,4 +862,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     marginBottom: 10,
   },
+}, {
+  // Figures are often transparent PNGs with black ink — keep them on white paper.
+  questionImage: { backgroundColor: '#FFFFFF' },
+  optionImage: { backgroundColor: '#FFFFFF' },
+  explanationImage: { backgroundColor: '#FFFFFF' },
 });

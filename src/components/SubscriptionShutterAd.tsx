@@ -12,6 +12,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { bg, fg, themedStyles } from '../theme/theme';
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 const OFFSCREEN = Math.round(SCREEN_HEIGHT * 0.6);
@@ -114,7 +115,7 @@ export default function SubscriptionShutterAd({
             {/* Alert icon + headline */}
             <View style={styles.expiryAlertRow}>
               <View style={styles.expiryIconCircle}>
-                <Ionicons name="warning" size={22} color="#D97706" />
+                <Ionicons name="warning" size={22} color={fg('#D97706')} />
               </View>
               <View style={{ flex: 1, marginLeft: 12 }}>
                 <Text style={styles.expiryHeadline}>Your Plan is Expiring!</Text>
@@ -130,7 +131,7 @@ export default function SubscriptionShutterAd({
 
             {/* Renew info */}
             <View style={styles.expiryInfoBox}>
-              <Ionicons name="rocket" size={16} color="#D97706" style={{ marginRight: 8 }} />
+              <Ionicons name="rocket" size={16} color={fg('#D97706')} style={{ marginRight: 8 }} />
               <Text style={styles.expiryInfoText}>
                 Renew now to keep access to ALL tests, sectional, PYQs &amp; e-books.
               </Text>
@@ -151,7 +152,7 @@ export default function SubscriptionShutterAd({
             {/* CTA */}
             <Pressable onPress={onSubscribe} style={styles.ctaWrap}>
               <LinearGradient
-                colors={['#FBBF24', '#F59E0B']}
+                colors={bg(['#FBBF24', '#F59E0B'])}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
                 style={styles.cta}
@@ -202,7 +203,7 @@ export default function SubscriptionShutterAd({
             {/* CTA */}
             <Pressable onPress={onSubscribe} style={styles.ctaWrap}>
               <LinearGradient
-                colors={['#FBBF24', '#F59E0B']}
+                colors={bg(['#FBBF24', '#F59E0B'])}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
                 style={styles.cta}
@@ -224,9 +225,9 @@ export default function SubscriptionShutterAd({
 
 const BLOB_SIZE = 160;
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   backdrop: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: 'rgba(0,0,0,0.45)',
   },
 
@@ -472,4 +473,8 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     marginBottom: 2,
   },
+}, {
+  // Text on the yellow price pill and button stays dark.
+  pricePillText: { color: '#1E3A5F' },
+  ctaText: { color: '#1E3A5F' },
 });

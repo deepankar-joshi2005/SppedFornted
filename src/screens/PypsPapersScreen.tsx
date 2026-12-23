@@ -8,7 +8,6 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -22,6 +21,7 @@ import { ContentOrderResponse, createContentOrder, verifyContentPayment } from '
 import { getStreakDays } from '../services/dashboard.service';
 import { downloadAndSharePdf } from '../utils/pdfDownload';
 import { ERROR, MUTED, NAVY } from '../theme/colors';
+import { fg, themedStyles } from '../theme/theme';
 
 type Props = {
   token: string;
@@ -159,7 +159,7 @@ export default function PypsPapersScreen({ token, category, examName, nav }: Pro
       {/* Header */}
       <View style={styles.headerRow}>
         <Pressable style={styles.iconBtn} onPress={nav.pop} hitSlop={8}>
-          <Ionicons name="chevron-back" size={22} color="#1E1E1E" />
+          <Ionicons name="chevron-back" size={22} color={fg('#1E1E1E')} />
         </Pressable>
 
         <View style={styles.headerLogoWrap}>
@@ -170,7 +170,7 @@ export default function PypsPapersScreen({ token, category, examName, nav }: Pro
               resizeMode="contain"
             />
           ) : (
-            <Ionicons name="document-text" size={18} color="#FDE68A" />
+            <Ionicons name="document-text" size={18} color={fg('#FDE68A')} />
           )}
         </View>
 
@@ -184,7 +184,7 @@ export default function PypsPapersScreen({ token, category, examName, nav }: Pro
         style={styles.mainScroll}
         contentContainerStyle={styles.scrollContent}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={NAVY} />
+          <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={fg(NAVY)} />
         }
       >
         {/* Top Stats Banner */}
@@ -223,14 +223,14 @@ export default function PypsPapersScreen({ token, category, examName, nav }: Pro
             onPress={() => setHowItWorksVisible(true)}
             hitSlop={8}
           >
-            <Ionicons name="information-circle-outline" size={16} color="#64748B" />
+            <Ionicons name="information-circle-outline" size={16} color={fg('#64748B')} />
             <Text style={styles.howItWorksText}>How it works</Text>
           </Pressable>
         </View>
 
         {loading && !papers && (
           <View style={styles.loadingBox}>
-            <ActivityIndicator color={NAVY} size="large" />
+            <ActivityIndicator color={fg(NAVY)} size="large" />
           </View>
         )}
 
@@ -242,7 +242,7 @@ export default function PypsPapersScreen({ token, category, examName, nav }: Pro
 
         {papers && filtered.length === 0 && (
           <View style={styles.emptyBox}>
-            <Ionicons name="document-text-outline" size={30} color={MUTED} />
+            <Ionicons name="document-text-outline" size={30} color={fg(MUTED)} />
             <Text style={styles.emptyText}>No papers available yet.</Text>
           </View>
         )}
@@ -264,7 +264,7 @@ export default function PypsPapersScreen({ token, category, examName, nav }: Pro
                   />
                 ) : (
                   <View style={styles.bookCoverPlaceholder}>
-                    <Ionicons name="document-text" size={28} color={NAVY} />
+                    <Ionicons name="document-text" size={28} color={fg(NAVY)} />
                   </View>
                 )}
               </View>
@@ -287,7 +287,7 @@ export default function PypsPapersScreen({ token, category, examName, nav }: Pro
                       onPress={() => handleOpen(paper)}
                     >
                       <Text style={styles.actionPillTextLocked}>Unlock Now</Text>
-                      <Ionicons name="lock-closed" size={12} color="#92400E" />
+                      <Ionicons name="lock-closed" size={12} color={fg('#92400E')} />
                     </Pressable>
                   ) : (
                     <View style={styles.openRow}>
@@ -298,12 +298,12 @@ export default function PypsPapersScreen({ token, category, examName, nav }: Pro
                         hitSlop={6}
                       >
                         {downloadingId === paper.id ? (
-                          <ActivityIndicator size="small" color={NAVY} />
+                          <ActivityIndicator size="small" color={fg(NAVY)} />
                         ) : (
                           <Ionicons
                             name={paper.isDownloaded ? 'checkmark-circle' : 'download-outline'}
                             size={16}
-                            color={paper.isDownloaded ? '#166534' : NAVY}
+                            color={fg(paper.isDownloaded ? '#166534' : NAVY)}
                           />
                         )}
                       </Pressable>
@@ -312,7 +312,7 @@ export default function PypsPapersScreen({ token, category, examName, nav }: Pro
                         onPress={() => handleOpen(paper)}
                       >
                         <Text style={styles.actionPillTextOpen}>Open</Text>
-                        <Ionicons name="chevron-forward" size={12} color="#1E1E1E" />
+                        <Ionicons name="chevron-forward" size={12} color={fg('#1E1E1E')} />
                       </Pressable>
                     </View>
                   )}
@@ -330,7 +330,7 @@ export default function PypsPapersScreen({ token, category, examName, nav }: Pro
             <View style={styles.infoModalHeader}>
               <Text style={styles.infoModalTitle}>About PYQ Papers</Text>
               <Pressable onPress={() => setHowItWorksVisible(false)} hitSlop={8}>
-                <Ionicons name="close" size={22} color="#1E1E1E" />
+                <Ionicons name="close" size={22} color={fg('#1E1E1E')} />
               </Pressable>
             </View>
 
@@ -380,6 +380,11 @@ export default function PypsPapersScreen({ token, category, examName, nav }: Pro
 
       <RazorpayCheckoutModal
         visible={razorpayVisible}
+        token={token}
+        onQrPaid={() => {
+          setRazorpayVisible(false);
+          load(true);
+        }}
         orderData={razorpayOrder}
         onSuccess={handleRazorpaySuccess}
         onCancel={() => setRazorpayVisible(false)}
@@ -392,7 +397,7 @@ export default function PypsPapersScreen({ token, category, examName, nav }: Pro
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   root: {
     flex: 1,
     backgroundColor: '#FAF6F0',

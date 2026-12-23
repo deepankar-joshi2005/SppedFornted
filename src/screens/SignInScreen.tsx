@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import AuthLayout from '../components/AuthLayout';
 import FormInput from '../components/FormInput';
 import PrimaryButton from '../components/PrimaryButton';
 import { loginUser, AuthResponse } from '../services/auth.service';
 import { GOLD } from '../theme/colors';
 import { isValidEmail, isValidMobile } from '../utils/validation';
+import { themedStyles } from '../theme/theme';
 
 type Props = {
   onLoginSuccess: (result: AuthResponse) => void;
@@ -100,7 +101,7 @@ export default function SignInScreen({ onLoginSuccess, onGoToSignUp, onForgotPas
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   forgotWrap: {
     alignSelf: 'flex-end',
     marginTop: -6,

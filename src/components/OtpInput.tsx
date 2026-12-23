@@ -1,13 +1,13 @@
 import { useRef, useState } from 'react';
 import {
   NativeSyntheticEvent,
-  StyleSheet,
   Text,
   TextInput,
   TextInputKeyPressEventData,
   View,
 } from 'react-native';
 import { ERROR, GOLD, GOLD_TINT, NAVY } from '../theme/colors';
+import { themedStyles } from '../theme/theme';
 
 const BOX_COUNT = 6;
 
@@ -108,7 +108,7 @@ export default function OtpInput({ value, onChange, onComplete, error, autoFocus
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',

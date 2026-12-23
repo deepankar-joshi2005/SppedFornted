@@ -4,7 +4,6 @@ import {
   ActivityIndicator,
   Pressable,
   ScrollView,
-  StyleSheet,
   Text,
   TextInput,
   View,
@@ -14,6 +13,7 @@ import PrimaryButton from '../components/PrimaryButton';
 import { Nav } from '../navigation/types';
 import { createTicket, getTickets, SupportTicket } from '../services/support.service';
 import { ERROR, GOLD, MUTED, NAVY } from '../theme/colors';
+import { fg, themedStyles } from '../theme/theme';
 
 type Props = {
   token: string;
@@ -82,7 +82,7 @@ export default function HelpSupportScreen({ token, nav }: Props) {
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       <View style={styles.headerRow}>
         <Pressable style={styles.iconBtn} onPress={nav.pop} hitSlop={8}>
-          <Ionicons name="chevron-back" size={22} color={NAVY} />
+          <Ionicons name="chevron-back" size={22} color={fg(NAVY)} />
         </Pressable>
         <Text style={styles.headerTitle}>Help & Support</Text>
         <View style={styles.iconBtn} />
@@ -103,7 +103,7 @@ export default function HelpSupportScreen({ token, nav }: Props) {
                 <Ionicons
                   name={isOpen ? 'chevron-up' : 'chevron-down'}
                   size={16}
-                  color={MUTED}
+                  color={fg(MUTED)}
                 />
               </View>
               {isOpen && <Text style={styles.faqAnswer}>{faq.a}</Text>}
@@ -120,7 +120,7 @@ export default function HelpSupportScreen({ token, nav }: Props) {
           <TextInput
             style={styles.input}
             placeholder="What do you need help with?"
-            placeholderTextColor="#9AA3B2"
+            placeholderTextColor={fg('#9AA3B2')}
             value={subject}
             onChangeText={setSubject}
           />
@@ -129,7 +129,7 @@ export default function HelpSupportScreen({ token, nav }: Props) {
           <TextInput
             style={[styles.input, styles.textarea]}
             placeholder="Describe your issue in detail..."
-            placeholderTextColor="#9AA3B2"
+            placeholderTextColor={fg('#9AA3B2')}
             value={message}
             onChangeText={setMessage}
             multiline
@@ -141,7 +141,7 @@ export default function HelpSupportScreen({ token, nav }: Props) {
         </View>
 
         {tickets === null ? (
-          <ActivityIndicator color={NAVY} size="small" style={{ marginTop: 20 }} />
+          <ActivityIndicator color={fg(NAVY)} size="small" style={{ marginTop: 20 }} />
         ) : tickets.length > 0 ? (
           <>
             <Text style={styles.sectionTitle}>Your Requests</Text>
@@ -175,7 +175,7 @@ export default function HelpSupportScreen({ token, nav }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   root: {
     flex: 1,
     backgroundColor: '#F5F4EF',

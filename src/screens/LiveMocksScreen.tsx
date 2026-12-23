@@ -5,7 +5,6 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -13,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Nav } from '../navigation/types';
 import { getLiveMocks, LiveMockItem } from '../services/dashboard.service';
 import { MUTED, NAVY } from '../theme/colors';
+import { fg, themedStyles } from '../theme/theme';
 
 type Props = {
   token: string;
@@ -55,7 +55,7 @@ export default function LiveMocksScreen({ token, nav }: Props) {
       {/* Header */}
       <View style={styles.headerRow}>
         <Pressable style={styles.iconBtn} onPress={nav.pop} hitSlop={8}>
-          <Ionicons name="chevron-back" size={22} color="#1E1E1E" />
+          <Ionicons name="chevron-back" size={22} color={fg('#1E1E1E')} />
         </Pressable>
 
         {/* Live icon badge */}
@@ -81,21 +81,21 @@ export default function LiveMocksScreen({ token, nav }: Props) {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={() => load(true)}
-            tintColor={NAVY}
+            tintColor={fg(NAVY)}
           />
         }
       >
         {/* Loading state */}
         {loading && (
           <View style={styles.centeredBox}>
-            <ActivityIndicator color={NAVY} size="large" />
+            <ActivityIndicator color={fg(NAVY)} size="large" />
           </View>
         )}
 
         {/* Error state */}
         {!!error && !loading && (
           <View style={styles.centeredBox}>
-            <Ionicons name="cloud-offline-outline" size={40} color="#94A3B8" />
+            <Ionicons name="cloud-offline-outline" size={40} color={fg('#94A3B8')} />
             <Text style={styles.errorText}>{error}</Text>
             <Pressable style={styles.retryBtn} onPress={() => load()}>
               <Text style={styles.retryBtnText}>Tap to retry</Text>
@@ -106,7 +106,7 @@ export default function LiveMocksScreen({ token, nav }: Props) {
         {/* Empty state */}
         {!loading && !error && tests.length === 0 && (
           <View style={styles.centeredBox}>
-            <Ionicons name="timer-outline" size={52} color="#CBD5E1" />
+            <Ionicons name="timer-outline" size={52} color={fg('#CBD5E1')} />
             <Text style={styles.emptyTitle}>No tests are Live now</Text>
             <Text style={styles.emptySubtitle}>
               Check back later or watch the Live Mocks section on the home screen for upcoming tests.
@@ -132,17 +132,17 @@ export default function LiveMocksScreen({ token, nav }: Props) {
                   {catStr.includes('agniveer') ||
                   catStr.includes('defence') ||
                   catStr.includes('army') ? (
-                    <Ionicons name="shield" size={24} color="#1E1E1E" />
+                    <Ionicons name="shield" size={24} color={fg('#1E1E1E')} />
                   ) : catStr.includes('railway') || catStr.includes('rrb') ? (
-                    <Ionicons name="train" size={24} color="#1E1E1E" />
+                    <Ionicons name="train" size={24} color={fg('#1E1E1E')} />
                   ) : catStr.includes('bank') || catStr.includes('po') ? (
-                    <Ionicons name="business" size={24} color="#1E1E1E" />
+                    <Ionicons name="business" size={24} color={fg('#1E1E1E')} />
                   ) : catStr.includes('police') || catStr.includes('si') ? (
-                    <Ionicons name="shield-checkmark" size={24} color="#1E1E1E" />
+                    <Ionicons name="shield-checkmark" size={24} color={fg('#1E1E1E')} />
                   ) : catStr.includes('ssc') || catStr.includes('cgl') ? (
-                    <Ionicons name="school" size={24} color="#1E1E1E" />
+                    <Ionicons name="school" size={24} color={fg('#1E1E1E')} />
                   ) : (
-                    <Ionicons name="ribbon" size={24} color="#1E1E1E" />
+                    <Ionicons name="ribbon" size={24} color={fg('#1E1E1E')} />
                   )}
                 </View>
 
@@ -177,7 +177,7 @@ export default function LiveMocksScreen({ token, nav }: Props) {
                 <View style={styles.cardRight}>
                   <View style={styles.startPill}>
                     <Text style={styles.startPillText}>Start</Text>
-                    <Ionicons name="chevron-forward" size={13} color="#1E1E1E" />
+                    <Ionicons name="chevron-forward" size={13} color={fg('#1E1E1E')} />
                   </View>
                 </View>
               </Pressable>
@@ -188,7 +188,7 @@ export default function LiveMocksScreen({ token, nav }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   root: {
     flex: 1,
     backgroundColor: '#FAF6F0',

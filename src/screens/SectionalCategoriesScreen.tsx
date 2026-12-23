@@ -8,7 +8,6 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -26,6 +25,7 @@ import {
 import { getSectionalCategories, SectionalCategoryItem } from '../services/sectional.service';
 import { getStreakDays } from '../services/dashboard.service';
 import { ERROR, GOLD, MUTED, NAVY } from '../theme/colors';
+import { fg, themedStyles } from '../theme/theme';
 
 type Props = {
   token: string;
@@ -116,7 +116,7 @@ export default function SectionalCategoriesScreen({ token, nav }: Props) {
       <View style={styles.headerRow}>
         <View style={styles.headerTitleWrap}>
           <View style={styles.headerLogoWrap}>
-            <Ionicons name="layers" size={16} color="#FDE68A" />
+            <Ionicons name="layers" size={16} color={fg('#FDE68A')} />
           </View>
           <Text style={styles.headerTitle}>Sectional Tests</Text>
         </View>
@@ -133,7 +133,7 @@ export default function SectionalCategoriesScreen({ token, nav }: Props) {
         style={styles.mainScroll}
         contentContainerStyle={styles.scrollContent}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={NAVY} />
+          <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={fg(NAVY)} />
         }
       >
         {/* Top Stats Banner Card */}
@@ -172,14 +172,14 @@ export default function SectionalCategoriesScreen({ token, nav }: Props) {
             onPress={() => setHowItWorksVisible(true)}
             hitSlop={8}
           >
-            <Ionicons name="information-circle-outline" size={16} color="#64748B" />
+            <Ionicons name="information-circle-outline" size={16} color={fg('#64748B')} />
             <Text style={styles.howItWorksText}>How it works</Text>
           </Pressable>
         </View>
 
         {loading && !categories && (
           <View style={styles.loadingBox}>
-            <ActivityIndicator color={NAVY} size="large" />
+            <ActivityIndicator color={fg(NAVY)} size="large" />
           </View>
         )}
 
@@ -194,7 +194,7 @@ export default function SectionalCategoriesScreen({ token, nav }: Props) {
 
         {categories?.length === 0 && (
           <View style={styles.emptyBox}>
-            <Ionicons name="layers-outline" size={36} color={MUTED} />
+            <Ionicons name="layers-outline" size={36} color={fg(MUTED)} />
             <Text style={styles.emptyText}>No sectional tests available yet.</Text>
           </View>
         )}
@@ -224,7 +224,7 @@ export default function SectionalCategoriesScreen({ token, nav }: Props) {
                     resizeMode="contain"
                   />
                 ) : (
-                  <Ionicons name="layers" size={24} color={NAVY} />
+                  <Ionicons name="layers" size={24} color={fg(NAVY)} />
                 )}
               </View>
 
@@ -254,12 +254,12 @@ export default function SectionalCategoriesScreen({ token, nav }: Props) {
                     }}
                   >
                     <Text style={styles.actionPillTextLocked}>Unlock Now</Text>
-                    <Ionicons name="lock-closed" size={12} color="#92400E" />
+                    <Ionicons name="lock-closed" size={12} color={fg('#92400E')} />
                   </Pressable>
                 ) : (
                   <View style={[styles.actionPill, styles.actionPillOpen]}>
                     <Text style={styles.actionPillTextOpen}>Open</Text>
-                    <Ionicons name="chevron-down" size={14} color="#1E1E1E" />
+                    <Ionicons name="chevron-down" size={14} color={fg('#1E1E1E')} />
                   </View>
                 )}
               </View>
@@ -275,7 +275,7 @@ export default function SectionalCategoriesScreen({ token, nav }: Props) {
             <View style={styles.infoModalHeader}>
               <Text style={styles.infoModalTitle}>About Sectional Tests</Text>
               <Pressable onPress={() => setHowItWorksVisible(false)} hitSlop={8}>
-                <Ionicons name="close" size={22} color="#1E1E1E" />
+                <Ionicons name="close" size={22} color={fg('#1E1E1E')} />
               </Pressable>
             </View>
 
@@ -331,6 +331,11 @@ export default function SectionalCategoriesScreen({ token, nav }: Props) {
       {/* Razorpay WebView Checkout Modal */}
       <RazorpayCheckoutModal
         visible={razorpayVisible}
+        token={token}
+        onQrPaid={() => {
+          setRazorpayVisible(false);
+          load(true);
+        }}
         orderData={razorpayOrder}
         onSuccess={handleRazorpaySuccess}
         onCancel={() => setRazorpayVisible(false)}
@@ -343,7 +348,7 @@ export default function SectionalCategoriesScreen({ token, nav }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   root: {
     flex: 1,
     backgroundColor: '#FAF6F0',

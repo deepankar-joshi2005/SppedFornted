@@ -6,11 +6,11 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
 import { CREAM, GOLD, MUTED, NAVY } from '../theme/colors';
+import { fg, themedStyles } from '../theme/theme';
 
 type Props = {
   onBack?: () => void;
@@ -60,7 +60,7 @@ export default function AuthLayout({
       {onBack && (
         <View style={styles.topBar}>
           <Pressable style={styles.backBtn} onPress={onBack} hitSlop={10}>
-            <Ionicons name="arrow-back" size={20} color={NAVY} />
+            <Ionicons name="arrow-back" size={20} color={fg(NAVY)} />
           </Pressable>
         </View>
       )}
@@ -92,7 +92,7 @@ export default function AuthLayout({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   root: {
     flex: 1,
     backgroundColor: CREAM,

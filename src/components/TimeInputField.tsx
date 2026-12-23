@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { MUTED, NAVY } from '../theme/colors';
+import { fg, themedStyles } from '../theme/theme';
 
 interface Props {
   label?: string;
@@ -72,7 +73,7 @@ export default function TimeInputField({ value, onChange, placeholder = 'Optiona
   return (
     <View style={styles.wrapper}>
       <TouchableOpacity style={styles.inputRow} onPress={openPicker} activeOpacity={0.7}>
-        <Ionicons name="time-outline" size={18} color={NAVY} style={styles.icon} />
+        <Ionicons name="time-outline" size={18} color={fg(NAVY)} style={styles.icon} />
         <Text style={[styles.inputText, !displayText && styles.placeholderText]}>
           {displayText || placeholder}
         </Text>
@@ -144,7 +145,7 @@ export default function TimeInputField({ value, onChange, placeholder = 'Optiona
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   wrapper: { marginBottom: 14 },
   inputRow: {
     flexDirection: 'row',

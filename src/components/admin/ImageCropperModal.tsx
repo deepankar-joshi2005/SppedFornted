@@ -35,21 +35,31 @@ export default function ImageCropperModal({
   const [imageSize, setImageSize] = useState<{ width: number; height: number } | null>(null);
   const [processing, setProcessing] = useState(false);
 
-  const windowWidth = Dimensions.get('window').width;
-  // Calculate crop box dimensions to fit screen nicely
-  const cropBoxWidth = Math.min(windowWidth - 40, 480);
+  const { width: windowWidth, height: windowHeight } = Dimensions.get('window');
+  // Fit the crop box to the screen — portrait ratios are limited by height so
+  // the header and zoom controls (~280px) always stay visible.
+  const cropBoxWidth = Math.min(
+    windowWidth - 40,
+    480,
+    Math.max(windowHeight - 280, 200) * aspectRatio
+  );
   const cropBoxHeight = cropBoxWidth / aspectRatio;
 
   const panRef = useRef({ x: 0, y: 0 });
+  // Where the image was when the drag began; gesture dx/dy are totals from there.
+  const panStartRef = useRef({ x: 0, y: 0 });
   panRef.current = { x: translateX, y: translateY };
 
   const panResponder = useRef(
     PanResponder.create({
       onStartShouldSetPanResponder: () => true,
       onMoveShouldSetPanResponder: () => true,
+      onPanResponderGrant: () => {
+        panStartRef.current = panRef.current;
+      },
       onPanResponderMove: (_evt, gestureState) => {
-        setTranslateX(panRef.current.x + gestureState.dx);
-        setTranslateY(panRef.current.y + gestureState.dy);
+        setTranslateX(panStartRef.current.x + gestureState.dx);
+        setTranslateY(panStartRef.current.y + gestureState.dy);
       },
       onPanResponderRelease: () => {
         // Position stays as updated
@@ -141,7 +151,7 @@ export default function ImageCropperModal({
           </Pressable>
           <View style={styles.headerTitleWrap}>
             <Text style={styles.headerTitle}>Crop Image</Text>
-            <Text style={styles.headerSub}>App View ({aspectRatio === 1 ? '1:1' : '16:9'})</Text>
+            <Text style={styles.headerSub}>App View ({aspectRatio === 1 ? '1:1' : Math.abs(aspectRatio - 3 / 4) < 0.05 ? '3:4' : '16:9'})</Text>
           </View>
           <Pressable
             onPress={handleApplyCrop}

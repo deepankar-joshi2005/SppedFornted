@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { Alert, Text, View } from 'react-native';
 import AuthLayout from '../components/AuthLayout';
 import FormInput from '../components/FormInput';
 import PrimaryButton from '../components/PrimaryButton';
 import { resetPassword } from '../services/auth.service';
 import { isValidEmail } from '../utils/validation';
+import { themedStyles } from '../theme/theme';
 
 type Props = {
   onBack: () => void;
@@ -102,7 +103,7 @@ export default function ForgotPasswordScreen({ onBack, onSuccess }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   apiErrorBox: {
     backgroundColor: '#FBEAE8',
     borderRadius: 10,

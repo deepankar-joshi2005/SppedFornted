@@ -6,7 +6,6 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -15,6 +14,7 @@ import { resolveAssetUrl } from '../config/api';
 import { Nav } from '../navigation/types';
 import { getMyOrders, MyOrderItem } from '../services/purchases.service';
 import { ERROR, MUTED, NAVY } from '../theme/colors';
+import { fg, themedStyles } from '../theme/theme';
 
 type Props = {
   token: string;
@@ -54,7 +54,7 @@ export default function MyOrdersScreen({ token, nav }: Props) {
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       <View style={styles.headerRow}>
         <Pressable style={styles.iconBtn} onPress={nav.pop} hitSlop={8}>
-          <Ionicons name="chevron-back" size={22} color={NAVY} />
+          <Ionicons name="chevron-back" size={22} color={fg(NAVY)} />
         </Pressable>
         <Text style={styles.headerTitle}>My Orders</Text>
         <View style={styles.iconBtn} />
@@ -63,12 +63,12 @@ export default function MyOrdersScreen({ token, nav }: Props) {
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={NAVY} />
+          <RefreshControl refreshing={refreshing} onRefresh={() => load(true)} tintColor={fg(NAVY)} />
         }
       >
         {loading && !orders && (
           <View style={styles.loadingBox}>
-            <ActivityIndicator color={NAVY} size="large" />
+            <ActivityIndicator color={fg(NAVY)} size="large" />
           </View>
         )}
 
@@ -80,7 +80,7 @@ export default function MyOrdersScreen({ token, nav }: Props) {
 
         {orders?.length === 0 && (
           <View style={styles.emptyBox}>
-            <Ionicons name="receipt-outline" size={32} color={MUTED} />
+            <Ionicons name="receipt-outline" size={32} color={fg(MUTED)} />
             <Text style={styles.emptyText}>You haven't purchased any test series yet.</Text>
           </View>
         )}
@@ -105,7 +105,7 @@ export default function MyOrdersScreen({ token, nav }: Props) {
                   resizeMode="contain"
                 />
               ) : (
-                <Ionicons name="document-text" size={22} color={NAVY} />
+                <Ionicons name="document-text" size={22} color={fg(NAVY)} />
               )}
             </View>
 
@@ -120,7 +120,7 @@ export default function MyOrdersScreen({ token, nav }: Props) {
 
             <View style={styles.cardRight}>
               <Text style={styles.priceText}>₹{order.amountPaid}</Text>
-              <Ionicons name="chevron-forward" size={18} color={MUTED} />
+              <Ionicons name="chevron-forward" size={18} color={fg(MUTED)} />
             </View>
           </Pressable>
         ))}
@@ -129,7 +129,7 @@ export default function MyOrdersScreen({ token, nav }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles({
   root: { flex: 1, backgroundColor: '#F5F4EF' },
   headerRow: {
     flexDirection: 'row',

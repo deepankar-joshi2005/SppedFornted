@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
-import { useState } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -22,6 +22,9 @@ type Props = {
   value: string | null;
   onChange: (url: string | null) => void;
   aspectRatio?: number;
+  /** Replaces the default letterboxed preview of the uploaded image. */
+  renderPreview?: (url: string) => ReactNode;
+  onUploadingChange?: (uploading: boolean) => void;
 };
 
 const getAspectArray = (ratio?: number): [number, number] => {
@@ -57,8 +60,14 @@ export default function ImagePickerBox({
   value,
   onChange,
   aspectRatio = 16 / 9,
+  renderPreview,
+  onUploadingChange,
 }: Props) {
   const [uploading, setUploading] = useState(false);
+
+  useEffect(() => {
+    onUploadingChange?.(uploading);
+  }, [uploading]);
 
   // Web cropper modal states
   const [showWebCropper, setShowWebCropper] = useState(false);
@@ -133,11 +142,15 @@ export default function ImagePickerBox({
           </View>
         ) : value ? (
           <View style={styles.previewContainer}>
-            <Image
-              source={{ uri: resolveAssetUrl(value) }}
-              style={styles.preview}
-              resizeMode="contain"
-            />
+            {renderPreview ? (
+              renderPreview(value)
+            ) : (
+              <Image
+                source={{ uri: resolveAssetUrl(value) }}
+                style={styles.preview}
+                resizeMode="contain"
+              />
+            )}
             <View style={styles.previewBadge}>
               <Ionicons name="crop-outline" size={12} color="#FFFFFF" />
               <Text style={styles.previewBadgeText}>{getAspectLabel(aspectRatio)}</Text>
